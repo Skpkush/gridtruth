@@ -1,0 +1,81 @@
+location_id,city,state,latitude,longitude
+new_york_ny,New York,NY,40.7143,-74.006
+buffalo_ny,Buffalo,NY,42.8865,-78.8784
+albany_ny,Albany,NY,42.6526,-73.7562
+boston_ma,Boston,MA,42.3584,-71.0598
+hartford_ct,Hartford,CT,41.7637,-72.6851
+portland_me,Portland,ME,43.6574,-70.2589
+philadelphia_pa,Philadelphia,PA,39.9524,-75.1636
+pittsburgh_pa,Pittsburgh,PA,40.4406,-79.9959
+washington_dc,Washington,DC,38.8951,-77.0364
+newark_nj,Newark,NJ,40.7357,-74.1724
+baltimore_md,Baltimore,MD,39.2904,-76.6122
+richmond_va,Richmond,VA,37.5538,-77.4603
+columbus_oh,Columbus,OH,39.9612,-82.9988
+cleveland_oh,Cleveland,OH,41.4995,-81.6954
+chicago_il,Chicago,IL,41.85,-87.65
+detroit_mi,Detroit,MI,42.3314,-83.0457
+indianapolis_in,Indianapolis,IN,39.7684,-86.158
+minneapolis_mn,Minneapolis,MN,44.98,-93.2638
+milwaukee_wi,Milwaukee,WI,43.0389,-87.9065
+st_louis_mo,St. Louis,MO,38.6273,-90.1979
+des_moines_ia,Des Moines,IA,41.6005,-93.6091
+new_orleans_la,New Orleans,LA,29.9547,-90.0751
+little_rock_ar,Little Rock,AR,34.7465,-92.2896
+jackson_ms,Jackson,MS,32.2988,-90.1848
+louisville_ky,Louisville,KY,38.2542,-85.7594
+lexington_ky,Lexington,KY,37.9887,-84.4777
+nashville_tn,Nashville,TN,36.1659,-86.7844
+memphis_tn,Memphis,TN,35.1495,-90.049
+knoxville_tn,Knoxville,TN,35.9606,-83.9207
+charlotte_nc,Charlotte,NC,35.2271,-80.8431
+raleigh_nc,Raleigh,NC,35.7721,-78.6386
+columbia_sc,Columbia,SC,34.0007,-81.0348
+charleston_sc,Charleston,SC,32.7763,-79.9327
+atlanta_ga,Atlanta,GA,33.749,-84.388
+birmingham_al,Birmingham,AL,33.5207,-86.8025
+mobile_al,Mobile,AL,30.6944,-88.043
+jacksonville_fl,Jacksonville,FL,30.3322,-81.6556
+miami_fl,Miami,FL,25.7743,-80.1937
+tampa_fl,Tampa,FL,27.9475,-82.4584
+orlando_fl,Orlando,FL,28.5383,-81.3792
+tallahassee_fl,Tallahassee,FL,30.4383,-84.2807
+gainesville_fl,Gainesville,FL,29.6516,-82.3248
+houston_tx,Houston,TX,29.7633,-95.3633
+dallas_tx,Dallas,TX,32.7831,-96.8067
+san_antonio_tx,San Antonio,TX,29.4241,-98.4936
+austin_tx,Austin,TX,30.2672,-97.7431
+midland_tx,Midland,TX,31.9974,-102.0779
+el_paso_tx,El Paso,TX,31.7587,-106.4869
+oklahoma_city_ok,Oklahoma City,OK,35.4676,-97.5164
+tulsa_ok,Tulsa,OK,36.154,-95.9928
+kansas_city_mo,Kansas City,MO,39.0997,-94.5786
+wichita_ks,Wichita,KS,37.6922,-97.3375
+omaha_ne,Omaha,NE,41.2563,-95.9404
+fargo_nd,Fargo,ND,46.8772,-96.7898
+sioux_falls_sd,Sioux Falls,SD,43.5437,-96.728
+denver_co,Denver,CO,39.7392,-104.9847
+colorado_springs_co,Colorado Springs,CO,38.8339,-104.8214
+cheyenne_wy,Cheyenne,WY,41.14,-104.8203
+billings_mt,Billings,MT,45.7833,-108.5007
+great_falls_mt,Great Falls,MT,47.5002,-111.3008
+salt_lake_city_ut,Salt Lake City,UT,40.7608,-111.8911
+boise_id,Boise,ID,43.6135,-116.2035
+albuquerque_nm,Albuquerque,NM,35.0845,-106.6511
+phoenix_az,Phoenix,AZ,33.4484,-112.074
+tucson_az,Tucson,AZ,32.2217,-110.9265
+las_vegas_nv,Las Vegas,NV,36.175,-115.1372
+reno_nv,Reno,NV,39.5296,-119.8138
+los_angeles_ca,Los Angeles,CA,34.0522,-118.2437
+san_diego_ca,San Diego,CA,32.7157,-117.1647
+san_francisco_ca,San Francisco,CA,37.7749,-122.4194
+fresno_ca,Fresno,CA,36.7477,-119.7724
+sacramento_ca,Sacramento,CA,38.5816,-121.4944
+modesto_ca,Modesto,CA,37.6391,-120.9969
+el_centro_ca,El Centro,CA,32.792,-115.5631
+portland_or,Portland,OR,45.5234,-122.6762
+seattle_wa,Seattle,WA,47.6062,-122.3321
+tacoma_wa,Tacoma,WA,47.2529,-122.4443
+spokane_wa,Spokane,WA,47.6597,-117.4291
+wenatchee_wa,Wenatchee,WA,47.4235,-120.3103
+ephrata_wa,Ephrata,WA,47.3176,-119.5537

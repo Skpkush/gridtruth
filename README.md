@@ -1,0 +1,51 @@
+# GridTruth
+
+How wrong are US power-grid demand forecasts, how much of each miss does the
+weather explain, and how often do the official numbers change after publication?
+
+**Status:** phase 1, collecting raw data. No findings yet.
+
+## How collection works
+
+GitHub Actions pulls each source twice a day and saves it as Parquet with its
+load time. Files are never overwritten, so any past view can be rebuilt.
+
+| Load (UTC) | Grid data re-pulled | Why |
+|---|---|---|
+| 09:17 | Last 3 days | Before EIA's 7:00 a.m. next-day collection, to catch first-published demand |
+| 17:17 | Last 35 days | After it, to catch corrections |
+
+| File | One row is | Source |
+|---|---|---|
+| `raw_eia_region` | One region or operator, hour and series: demand (`D`), day-ahead forecast (`DF`), net generation (`NG`) | EIA-930 |
+| `raw_eia_fuel` | One region or operator, hour and fuel | EIA-930 |
+| `raw_weather` | One city and hour: temperature, and the value predicted 24 hours earlier | Open-Meteo Previous Runs |
+
+- Files are attached to a monthly release (`raw-YYYY-MM`).
+- Each load is logged in `ingestion/manifest/`.
+- If one source fails, the others are still saved and the run is marked failed.
+
+## Known limits
+
+- EIA `period` is in UTC and marks the **end** of the hour.
+- Values are stored as the text EIA sent. Typing and cleaning happen in dbt.
+- `temperature_2m` is the weather model's latest value, not a station reading.
+- Weather uses the GFS model because its history reaches back to January 2022.
+- Weather covers 80 cities. The city-to-operator map with population weights is not built yet.
+
+## Set up
+
+1. Get a free key at <https://www.eia.gov/opendata/register.php>.
+2. Store it in the repository; the command prompts for the value: `gh secret set EIA_API_KEY`
+3. Start the first load: `gh workflow run collect.yml`
+
+To run locally, set `EIA_API_KEY` in your shell, then:
+
+```
+pip install -r requirements-dev.txt
+pytest
+python -m ingestion.run --days 3
+```
+
+Portfolio project, non-commercial. Data: U.S. Energy Information Administration
+and [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
