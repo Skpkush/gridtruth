@@ -87,8 +87,11 @@ jobs:
           done
           python -m ingestion.load data/raw
       - name: Build and test dbt models
-        working-directory: dbt
         run: |
+          DBT_ACCESS_TOKEN="$(python -m ingestion.databricks_auth)"
+          echo "::add-mask::$DBT_ACCESS_TOKEN"
+          export DBT_ACCESS_TOKEN
+          cd dbt
           dbt deps
           dbt source freshness
           dbt build

@@ -18,7 +18,5 @@ gridtruth:
       schema: analytics
       host: "{{ env_var('DBT_HOST') }}"
       http_path: "{{ env_var('DBT_HTTP_PATH') }}"
-      auth_type: oauth
-      client_id: "{{ env_var('DATABRICKS_CLIENT_ID') }}"
-      client_secret: "{{ env_var('DATABRICKS_CLIENT_SECRET') }}"
+      token: "{{ env_var('DBT_ACCESS_TOKEN') }}"
       threads: 4

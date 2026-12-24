@@ -13,6 +13,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from ingestion import databricks_auth
+
 SCHEMA = "workspace.raw"
 VOLUME = "/Volumes/workspace/raw/landing"
 
@@ -84,9 +86,7 @@ def main(argv=None):
     for file in files:
         by_table.setdefault(table_for(file.name), []).append(file)
 
-    from databricks.sdk import WorkspaceClient
-
-    client = WorkspaceClient()
+    client = databricks_auth.client()
     warehouse = Warehouse(client)
     if args.create:  # the scheduled job's login may add rows but not create raw tables
         for statement in create_statements():
