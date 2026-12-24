@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "GridTruth"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "cf74844c-8897-5006-9078-61cd261a08eb"
+  }
+}

@@ -35,6 +35,13 @@ models:
         data_type: boolean
         description: "False for the eight operators EIA says should not be compared with their forecast."
         data_tests: [not_null]
+      - name: ranking_group
+        data_type: string
+        description: "ranked, check_first (error looks like a reporting difference) or not_comparable (named by EIA). Only ranked operators belong in a best or worst list."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ["ranked", "check_first", "not_comparable"]}
       - name: status
         data_type: string
         description: "not_yet_active, active or retired."

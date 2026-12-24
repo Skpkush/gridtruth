@@ -60,6 +60,14 @@ Decisions: [history source](docs/decisions/001-history-source.md),
 [excluded operators](docs/decisions/003-excluded-operators.md),
 [weather model](docs/decisions/004-weather-model.md).
 
+## Power BI report
+
+`powerbi/GridTruth.pbip` holds the report as text: seven tables, 20 measures and four pages
+(Overview, BA scorecard, Why it missed, Data trust). To open it with your own data, set
+`Databricks_Host`, `Databricks_HTTP_Path` and `Databricks_Schema` under Transform data >
+Edit parameters, then refresh and sign in with OAuth. Rankings use only operators whose
+`dim_ba.ranking_group` is `ranked`.
+
 ## Known limits
 
 - EIA `period` is in UTC and marks the **end** of the hour.

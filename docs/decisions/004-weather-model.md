@@ -21,6 +21,9 @@ Across the 45 comparable operators the median was 1.8%, and 1.2% to 2.1% in sing
 operators over the whole period were TVA (10.5%), CHPD (9.7%) and ERCO (8.8%). Thirteen
 scored below zero, which means the slopes did not carry over to later years.
 
+The Power BI report shows 43 operators, because it also leaves out `SRP` and `PSCO` (decision 003).
+Its median is also 1.8%, and 1.2% to 2.6% in single years.
+
 ## Checks that it is not a mistake
 
 - The error matches the temperature miss best at the same hour, not a shifted one.

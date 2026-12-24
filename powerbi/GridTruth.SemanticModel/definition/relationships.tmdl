@@ -1,0 +1,28 @@
+relationship 815e324d-aa34-5bd5-a382-30f0d399083e
+	fromColumn: agg_ba_daily.ba_key
+	toColumn: dim_ba.ba_key
+
+relationship 94a1d004-d469-5af1-9265-64d9f39ddff0
+	fromColumn: agg_ba_daily.local_date
+	toColumn: dim_date.Date
+
+relationship 19b43a34-68f2-5bef-93fb-10f1b8f59282
+	fromColumn: fct_forecast_error.ba_key
+	toColumn: dim_ba.ba_key
+
+relationship c887b330-68db-53e2-a91d-ed320f1b6ab6
+	fromColumn: fct_forecast_error.local_date
+	toColumn: dim_date.Date
+
+relationship 66feae71-fa24-5894-847c-127258d5a973
+	fromColumn: fct_revision.ba_key
+	toColumn: dim_ba.ba_key
+
+relationship fd3d4375-54ad-506c-8feb-89dad3dd3400
+	fromColumn: fct_revision.local_date
+	toColumn: dim_date.Date
+
+relationship 6a708775-0298-5323-aa4c-bb1b0ee2c095
+	fromColumn: fct_forecast_error.local_hour
+	toColumn: dim_hour.local_hour
+

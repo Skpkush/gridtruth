@@ -1,0 +1,60 @@
+/// One calendar day.
+table dim_date
+	lineageTag: b7f6abbc-7545-5fed-bc43-0ec91d6ab15f
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: d mmm yyyy
+		lineageTag: dd35faa6-a1ec-5cbe-96e1-6ed71713ecfb
+		summarizeBy: none
+		sourceColumn: date_day
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: f059439a-7f1c-5838-8e44-eb28e2ff7298
+		summarizeBy: none
+		sourceColumn: year_number
+
+	column month_number
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b4577c4a-eee0-51e5-870f-e5a9a7a0fa23
+		summarizeBy: none
+		sourceColumn: month_number
+
+	column Month
+		dataType: string
+		lineageTag: aadd9cd2-ae6b-509a-8952-07e2b31af28a
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month_number
+
+	column 'Month start'
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 1be8f87b-d269-5e45-97a4-5a536de121a6
+		summarizeBy: none
+		sourceColumn: month_start
+
+	column Season
+		dataType: string
+		lineageTag: e3d9f39d-ea9a-5b54-80b5-dcf72222f82e
+		summarizeBy: none
+		sourceColumn: season
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Catalog = DatabricksMultiCloud.Catalogs(Databricks_Host, Databricks_HTTP_Path, [Catalog = "workspace", Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Workspace = Catalog{[Name = "workspace", Kind = "Database"]}[Data],
+				    Tables = Workspace{[Name = Databricks_Schema, Kind = "Schema"]}[Data],
+				    Source = Tables{[Name = "dim_date", Kind = "Table"]}[Data],
+				    Columns = Table.SelectColumns(Source, {"date_day", "year_number", "month_number", "month_name", "month_start", "season"})
+				in
+				    Columns
+

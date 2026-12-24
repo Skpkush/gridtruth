@@ -23,7 +23,8 @@ like a difference in what is being reported, not poor forecasting:
 - **`PSCO`** (Public Service Company of Colorado): 22% error in 2026, almost all in one
   direction. Demand is consistently above the forecast.
 
-Any published ranking must either explain these two or show them separately.
+`dim_ba.ranking_group` marks these two `check_first` and EIA's eight `not_comparable`.
+Rankings use only `ranked` operators. The report lists the others separately.
 
 ## Bad values
 
