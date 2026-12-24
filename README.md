@@ -68,6 +68,29 @@ Decisions: [history source](docs/decisions/001-history-source.md),
 Edit parameters, then refresh and sign in with OAuth. Rankings use only operators whose
 `dim_ba.ranking_group` is `ranked`.
 
+## Web page
+
+`app/streamlit_app.py` shows the same figures for anyone with a browser. It never talks to
+Databricks, so it works while the warehouse is paused. After every tested build, the
+scheduled job exports five small Parquet files to the `web-data` branch, and the page checks
+for new ones every hour. If a download fails, it keeps showing the last good one.
+
+To run it on published data: `pip install -r app/requirements.txt`, then
+`streamlit run app/streamlit_app.py`. To use your own export instead, with the `DBT_*`
+settings from [Set up](#set-up):
+
+```
+pip install -r requirements-dbt.txt -r app/requirements.txt
+python -m app.export --schema analytics
+streamlit run app/streamlit_app.py
+```
+
+## Model documentation
+
+The scheduled job also builds the dbt docs site: every table, column, test and how they connect.
+It goes to GitHub Pages once Pages is set to deploy from GitHub Actions and the repository
+variable `PUBLISH_DOCS` is `true`.
+
 ## Known limits
 
 - EIA `period` is in UTC and marks the **end** of the hour.

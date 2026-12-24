@@ -50,3 +50,5 @@ jobs:
           cd dbt
           dbt deps
           dbt build --full-refresh
+          # Fails if a model change breaks a query the web page depends on.
+          cd .. && python -m app.export --schema analytics_ci --check
