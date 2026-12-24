@@ -3,7 +3,7 @@
 How wrong are US power-grid demand forecasts, how much of each miss does the
 weather explain, and how often do the official numbers change after publication?
 
-**Status:** phase 1, collecting raw data. No findings yet.
+**Status:** collecting raw data since 24 December 2026; loading history. No findings yet.
 
 ## How collection works
 
@@ -24,6 +24,15 @@ load time. Files are never overwritten, so any past view can be rebuilt.
 - Files are attached to a monthly release (`raw-YYYY-MM`).
 - Each load is logged in `ingestion/manifest/`.
 - If one source fails, the others are still saved and the run is marked failed.
+
+## History
+
+The `history` workflow loads January 2022 onward from the same EIA API, one file
+per source per month, into the `raw-history` release.
+
+EIA's six-month bulk files are a cross-check only:
+`python -m ingestion.backfill --from-year 2022` downloads them to `data/backfill/`.
+[Decision 001](docs/decisions/001-history-source.md) explains why they are not the main source.
 
 ## Known limits
 

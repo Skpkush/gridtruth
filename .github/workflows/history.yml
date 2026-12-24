@@ -1,0 +1,45 @@
+name: history
+# Run by hand. Loads past grid data, one year at a time to stay under EIA's rate limit.
+on:
+  workflow_dispatch:
+    inputs:
+      ranges:
+        description: 'JSON list of "first last" months'
+        default: '["2022-01 2022-12", "2023-01 2023-12", "2024-01 2024-12", "2025-01 2025-12", "2026-01 2026-11"]'
+permissions:
+  contents: write
+concurrency:
+  group: history
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        range: ${{ fromJSON(inputs.ranges) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RANGE: ${{ matrix.range }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Pull months
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        run: |
+          read -r first last <<< "$RANGE"
+          python -m ingestion.history --from "$first" --to "$last"
+      - name: Archive Parquet files in the history release
+        if: ${{ !cancelled() && hashFiles('data/history/*.parquet') != '' }}
+        run: |
+          gh release view raw-history >/dev/null 2>&1 || gh release create raw-history \
+            --title "Raw history" --latest=false \
+            --notes "Hourly grid data from January 2022, one file per source per month."
+          gh release upload raw-history data/history/*.parquet
