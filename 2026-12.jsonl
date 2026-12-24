@@ -3,3 +3,4 @@
 {"ingested_at": "2026-12-24T07:56:47+00:00", "days": 1, "rows": {"raw_eia_region": 3424, "raw_eia_fuel": 113, "raw_weather": 7680}, "failed": []}
 {"ingested_at": "2026-12-24T08:00:09+00:00", "days": 1, "rows": {"raw_eia_region": 3269, "raw_weather": 7680}, "failed": ["raw_eia_fuel"]}
 {"ingested_at": "2026-12-24T08:31:29+00:00", "days": 3, "rows": {"raw_eia_region": 13158, "raw_eia_fuel": 22129, "raw_weather": 11520}, "failed": []}
+{"ingested_at": "2026-12-24T12:16:10+00:00", "days": 3, "rows": {"raw_eia_region": 13389, "raw_eia_fuel": 20221, "raw_weather": 15840}, "failed": []}
