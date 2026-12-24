@@ -22,7 +22,7 @@ load time. Files are never overwritten, so any past view can be rebuilt.
 | `raw_weather` | One city and hour: temperature, and the value predicted 24 hours earlier | Open-Meteo Previous Runs |
 
 - Files are attached to a monthly release (`raw-YYYY-MM`).
-- Each load is logged in `ingestion/manifest/`.
+- Each load is logged on the [`load-log`](https://github.com/Skpkush/gridtruth/tree/load-log) branch.
 - If one source fails, the others are still saved and the run is marked failed.
 
 ## History
