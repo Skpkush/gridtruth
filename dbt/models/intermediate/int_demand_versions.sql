@@ -45,7 +45,7 @@ numbered as (
     select
         *,
         sum(
-            case when load_no = 1 or value_mwh is distinct from value_in_previous_load then 1 else 0 end
+            case when load_no = 1 or value_mwh <> value_in_previous_load then 1 else 0 end
         ) over (
             partition by ba_code, series, period_utc order by ingested_at
         ) as version_no
