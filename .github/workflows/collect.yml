@@ -22,8 +22,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       DAYS: ${{ inputs.days || (github.event.schedule == '17 9 * * *' && '3') || '35' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -53,3 +53,42 @@ jobs:
           git commit -m "Record raw load"
           git pull --rebase
           git push
+
+  # Separate job, so a Databricks problem can never lose collected data.
+  warehouse:
+    needs: collect
+    if: ${{ !cancelled() && vars.LOAD_TO_DATABRICKS == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      DATABRICKS_HOST: https://${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+      DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+      DBT_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DBT_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }}
+      DBT_TARGET: prod
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dbt.txt
+      # Takes the whole month, so files missed by an earlier failure are picked up.
+      - name: Load new files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for tag in $(printf 'raw-%s\n' "$(date -u -d '3 days ago' +%Y-%m)" "$(date -u +%Y-%m)" | sort -u); do
+            gh release download "$tag" --dir data/raw --pattern '*.parquet' --skip-existing
+          done
+          python -m ingestion.load data/raw
+      - name: Build and test dbt models
+        working-directory: dbt
+        run: |
+          dbt deps
+          dbt source freshness
+          dbt build

@@ -1,6 +1,6 @@
 """Upload raw Parquet files to Databricks and append them to the raw tables.
 
-    python -m ingestion.load data/raw data/history
+    python -m ingestion.load --create data/raw data/history
 
 Safe to repeat: files already uploaded are skipped, and COPY INTO loads each
 file once. Uses the standard Databricks settings, for example
@@ -74,6 +74,7 @@ class Warehouse:
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("folders", nargs="+", type=Path)
+    parser.add_argument("--create", action="store_true", help="first create any missing tables")
     args = parser.parse_args(argv)
 
     files = sorted(f for folder in args.folders for f in folder.glob("*.parquet"))
@@ -87,8 +88,9 @@ def main(argv=None):
 
     client = WorkspaceClient()
     warehouse = Warehouse(client)
-    for statement in create_statements():
-        warehouse.run(statement)
+    if args.create:  # the scheduled job's login may add rows but not create raw tables
+        for statement in create_statements():
+            warehouse.run(statement)
 
     for table, paths in by_table.items():
         folder = f"{VOLUME}/{table}"

@@ -39,7 +39,8 @@ EIA's six-month bulk files are a cross-check only:
 `python -m ingestion.load <folder>` uploads Parquet files to Databricks and appends
 them to the tables in `workspace.raw`. It is safe to repeat: each file loads once.
 
-dbt then builds typed staging views in `workspace.analytics`. Tests cover keys, clock
+dbt then builds typed staging views. The scheduled GitHub job loads new files and
+publishes to `workspace.analytics`; local runs go to `workspace.analytics_dev`. Tests cover keys, clock
 changes, and daily totals against EIA's published figures.
 
 ## Known limits
@@ -71,7 +72,7 @@ To use Databricks, install its CLI and sign in with
 ```powershell
 pip install -r requirements-dbt.txt
 $env:DATABRICKS_CONFIG_PROFILE = "gridtruth"
-python -m ingestion.load data/raw
+python -m ingestion.load --create data/raw
 
 $env:DBT_HOST = "<workspace>.cloud.databricks.com"
 $env:DBT_HTTP_PATH = "/sql/1.0/warehouses/<warehouse id>"
