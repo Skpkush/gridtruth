@@ -18,3 +18,36 @@ jobs:
           cache-dependency-path: requirements*.txt
       - run: pip install -r requirements-dev.txt
       - run: pytest -q
+
+  # Builds and tests every model on recent data before a change can be merged.
+  # GitHub gives no secrets to pull requests from forks, so those are skipped.
+  dbt:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: dbt-ci
+    env:
+      DBT_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DBT_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }}
+      DBT_TARGET: ci
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dbt.txt
+      - name: Build and test dbt models
+        env:
+          CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+        run: |
+          DBT_ACCESS_TOKEN="$(DATABRICKS_HOST="https://$DBT_HOST" DATABRICKS_CLIENT_ID="$CLIENT_ID" \
+            DATABRICKS_CLIENT_SECRET="$CLIENT_SECRET" python -m ingestion.databricks_auth)"
+          echo "::add-mask::$DBT_ACCESS_TOKEN"
+          export DBT_ACCESS_TOKEN
+          cd dbt
+          dbt deps
+          dbt build --full-refresh

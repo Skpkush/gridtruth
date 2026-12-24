@@ -7,6 +7,7 @@ select
     ingested_at,
     source_file
 from {{ source('raw', 'raw_eia_fuel') }}
+{{ recent_only('period') }}
 qualify row_number() over (
     partition by respondent, period, fueltype, ingested_at
     order by try_cast(value as double) desc nulls last

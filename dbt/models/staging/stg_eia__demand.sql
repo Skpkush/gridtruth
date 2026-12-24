@@ -2,6 +2,7 @@
 with source as (
 
     select * from {{ source('raw', 'raw_eia_region') }}
+    {{ recent_only('period') }}
 
 ),
 

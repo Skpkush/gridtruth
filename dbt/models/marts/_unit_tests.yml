@@ -1,0 +1,99 @@
+version: 2
+unit_tests:
+  - name: new_version_only_when_the_value_changes
+    description: 10, 10, 12, blank, 10 is four versions. A return to an old value counts, and so does a blank.
+    model: int_demand_versions
+    overrides:
+      macros: {is_incremental: false}
+    given:
+      - input: ref('stg_eia__demand')
+        rows:
+          - {ba_code: PJM, series: demand, period_utc: "2026-01-01 05:00:00", value_mwh: 10, ingested_at: "2026-01-02 00:00:00"}
+          - {ba_code: PJM, series: demand, period_utc: "2026-01-01 05:00:00", value_mwh: 10, ingested_at: "2026-01-03 00:00:00"}
+          - {ba_code: PJM, series: demand, period_utc: "2026-01-01 05:00:00", value_mwh: 12, ingested_at: "2026-01-04 00:00:00"}
+          - {ba_code: PJM, series: demand, period_utc: "2026-01-01 05:00:00", value_mwh: null, ingested_at: "2026-01-05 00:00:00"}
+          - {ba_code: PJM, series: demand, period_utc: "2026-01-01 05:00:00", value_mwh: 10, ingested_at: "2026-01-06 00:00:00"}
+    expect:
+      rows:
+        - {version_no: 1, value_mwh: 10, previous_value_mwh: null, valid_from: "2026-01-02 00:00:00", last_seen_at: "2026-01-03 00:00:00", valid_to: "2026-01-04 00:00:00", is_current: false}
+        - {version_no: 2, value_mwh: 12, previous_value_mwh: 10, valid_from: "2026-01-04 00:00:00", last_seen_at: "2026-01-04 00:00:00", valid_to: "2026-01-05 00:00:00", is_current: false}
+        - {version_no: 3, value_mwh: null, previous_value_mwh: 12, valid_from: "2026-01-05 00:00:00", last_seen_at: "2026-01-05 00:00:00", valid_to: "2026-01-06 00:00:00", is_current: false}
+        - {version_no: 4, value_mwh: 10, previous_value_mwh: null, valid_from: "2026-01-06 00:00:00", last_seen_at: "2026-01-06 00:00:00", valid_to: null, is_current: true}
+
+  - name: correction_twenty_days_late_closes_the_old_version
+    description: An incremental run must return the old version too, with its end date filled in, and skip hours no recent load touched.
+    model: int_demand_versions
+    overrides:
+      macros: {is_incremental: true}
+    given:
+      - input: ref('stg_eia__demand')
+        rows:
+          - {ba_code: PJM, series: demand, period_utc: "2026-01-01 05:00:00", value_mwh: 10, ingested_at: "2026-01-02 00:00:00"}
+          - {ba_code: PJM, series: demand, period_utc: "2026-01-01 05:00:00", value_mwh: 15, ingested_at: "2026-01-22 00:00:00"}
+          - {ba_code: PJM, series: demand, period_utc: "2025-06-01 05:00:00", value_mwh: 99, ingested_at: "2026-01-02 00:00:00"}
+      # Written as SQL so the test also runs before the table exists.
+      - input: this
+        format: sql
+        rows: |
+          select timestamp '2026-01-21 00:00:00' as last_seen_at
+    expect:
+      rows:
+        - {version_no: 1, value_mwh: 10, valid_to: "2026-01-22 00:00:00", is_current: false}
+        - {version_no: 2, value_mwh: 15, valid_to: null, is_current: true}
+
+  - name: retired_operator_has_two_statuses
+    model: dim_ba
+    given:
+      - input: ref('seed_balancing_authority')
+        rows:
+          - {ba_code: OLD, region_code: NW, activated_on: null, retired_on: "2025-10-01"}
+          - {ba_code: NEW, region_code: NW, activated_on: "2026-04-01", retired_on: null}
+      - input: ref('seed_region')
+        rows:
+          - {region_code: NW, region_name: Northwest}
+    expect:
+      rows:
+        - {ba_code: OLD, status: active, valid_from: "1900-01-01", valid_to: "2025-10-01", is_current: false}
+        - {ba_code: OLD, status: retired, valid_from: "2025-10-01", valid_to: null, is_current: true}
+        - {ba_code: NEW, status: not_yet_active, valid_from: "1900-01-01", valid_to: "2026-04-01", is_current: false}
+        - {ba_code: NEW, status: active, valid_from: "2026-04-01", valid_to: null, is_current: true}
+
+  - name: autumn_clock_change_repeats_an_hour_and_bad_values_are_labelled
+    description: On 1 November 2026 New York has two 01:00 hours. The table keeps both.
+    model: fct_demand_hourly
+    given:
+      - input: ref('int_demand_versions')
+        rows:
+          - {ba_code: PJM, is_region: false, series: demand, period_utc: "2026-11-01 06:00:00", local_date: "2026-11-01", version_no: 1, value_mwh: 100, is_current: true, valid_from: "2026-11-01 09:00:00"}
+          - {ba_code: PJM, is_region: false, series: demand, period_utc: "2026-11-01 07:00:00", local_date: "2026-11-01", version_no: 1, value_mwh: 0, is_current: true, valid_from: "2026-11-09 09:00:00"}
+          - {ba_code: PJM, is_region: false, series: demand, period_utc: "2026-11-01 08:00:00", local_date: "2026-11-01", version_no: 1, value_mwh: 900, is_current: true, valid_from: "2026-11-01 09:00:00"}
+      - input: ref('dim_ba')
+        rows:
+          - {ba_key: k, ba_code: PJM, clock_zone: America/New_York, valid_from: "1900-01-01", valid_to: null}
+      - input: ref('int_plausible_limits')
+        rows:
+          - {ba_code: PJM, series: demand, max_plausible_mwh: 500}
+    expect:
+      rows:
+        - {period_utc: "2026-11-01 06:00:00", local_hour: 1, demand_quality: ok, is_revision_tracked: true}
+        - {period_utc: "2026-11-01 07:00:00", local_hour: 1, demand_quality: zero, is_revision_tracked: false}
+        - {period_utc: "2026-11-01 08:00:00", local_hour: 2, demand_quality: spike, is_revision_tracked: true}
+
+  - name: daily_summary_weights_by_demand_and_finds_the_peak_miss
+    model: agg_ba_daily
+    given:
+      - input: ref('fct_demand_hourly')
+        rows:
+          - {ba_code: PJM, ba_key: k, local_date: "2026-11-01", demand_mwh: 100, demand_quality: ok, is_revision_tracked: true, demand_versions: 2}
+          - {ba_code: PJM, ba_key: k, local_date: "2026-11-01", demand_mwh: 300, demand_quality: ok, is_revision_tracked: true, demand_versions: 1}
+          - {ba_code: PJM, ba_key: k, local_date: "2026-11-01", demand_mwh: 9999, demand_quality: spike, is_revision_tracked: false, demand_versions: 3}
+      - input: ref('fct_forecast_error')
+        rows:
+          - {ba_code: PJM, local_date: "2026-11-01", demand_mwh: 100, error_mwh: 20, absolute_error_mwh: 20}
+          - {ba_code: PJM, local_date: "2026-11-01", demand_mwh: 300, error_mwh: -40, absolute_error_mwh: 40}
+      - input: ref('dim_ba')
+        rows:
+          - {ba_key: k, clock_zone: America/New_York}
+    expect:
+      rows:
+        - {hours_in_day: 25, hours_with_demand: 2, hours_with_bad_demand: 1, demand_mwh: 400, wape: 0.15, bias: -0.05, peak_hour_error_mwh: -40, hours_tracked: 2, hours_revised: 1}

@@ -10,7 +10,16 @@ gridtruth:
       host: "{{ env_var('DBT_HOST') }}"
       http_path: "{{ env_var('DBT_HTTP_PATH') }}"
       token: "{{ env_var('DBT_ACCESS_TOKEN') }}"
-      threads: 4
+      threads: 8
+    # Pull requests: the last 45 days only, in a schema that is overwritten each time.
+    ci:
+      type: databricks
+      catalog: workspace
+      schema: analytics_ci
+      host: "{{ env_var('DBT_HOST') }}"
+      http_path: "{{ env_var('DBT_HTTP_PATH') }}"
+      token: "{{ env_var('DBT_ACCESS_TOKEN') }}"
+      threads: 8
     # Published models. Only the scheduled GitHub job builds these.
     prod:
       type: databricks

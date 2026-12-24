@@ -61,6 +61,8 @@ unit_tests:
       The hour ending at local midnight belongs to the day before. New York changes
       clocks on 2 November 2025; MISO stays on UTC-5 all year.
     model: stg_eia__demand
+    overrides:
+      macros: {recent_only: ""}  # the made-up rows have fixed dates
     given:
       - input: source('raw', 'raw_eia_region')
         rows:
@@ -86,6 +88,8 @@ unit_tests:
         - {ba_code: MISO, value_mwh: 6, local_date: "2025-07-02"}
   - name: repeated_hour_in_one_load_is_kept_once
     model: stg_eia__demand
+    overrides:
+      macros: {recent_only: ""}  # the made-up rows have fixed dates
     given:
       - input: source('raw', 'raw_eia_region')
         rows:
