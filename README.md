@@ -39,9 +39,24 @@ EIA's six-month bulk files are a cross-check only:
 `python -m ingestion.load <folder>` uploads Parquet files to Databricks and appends
 them to the tables in `workspace.raw`. It is safe to repeat: each file loads once.
 
-dbt then builds typed staging views. The scheduled GitHub job loads new files and
-publishes to `workspace.analytics`; local runs go to `workspace.analytics_dev`. Tests cover keys, clock
-changes, and daily totals against EIA's published figures.
+dbt builds these on top:
+
+| Model | One row is |
+|---|---|
+| `int_demand_versions` | One distinct value per operator, hour and series, with when it was first seen and replaced |
+| `fct_demand_hourly` | One operator and hour, latest values, with bad values labelled |
+| `fct_forecast_error` | One operator and hour where demand and forecast are both usable |
+| `fct_revision` | One change to a published value |
+| `agg_ba_daily` | One operator and local day, for Power BI |
+| `dim_ba`, `dim_date`, `dim_hour`, `dim_fuel` | One member; `dim_ba` has one row per operator status |
+
+The scheduled GitHub job loads new files and publishes to `workspace.analytics`. Local
+runs go to `analytics_dev`. Every pull request builds and tests all models on the last
+45 days in `analytics_ci`.
+
+Decisions: [history source](docs/decisions/001-history-source.md),
+[append-only raw data](docs/decisions/002-append-only-raw.md),
+[excluded operators](docs/decisions/003-excluded-operators.md).
 
 ## Known limits
 

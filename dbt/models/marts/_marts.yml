@@ -1,0 +1,388 @@
+version: 2
+models:
+  - name: dim_ba
+    description: "One operator per status. Join facts on ba_key."
+    columns:
+      - name: ba_key
+        data_type: string
+        description: "Key for one operator and status."
+        data_tests: [unique, not_null]
+      - name: ba_code
+        data_type: string
+        description: "EIA code."
+        data_tests: [not_null]
+      - name: ba_name
+        data_type: string
+        description: "Operator name."
+        data_tests: [not_null]
+      - name: region_code
+        data_type: string
+        description: "EIA region code."
+        data_tests: [not_null]
+      - name: region_name
+        data_type: string
+        description: "EIA region name."
+        data_tests: [not_null]
+      - name: clock_zone
+        data_type: string
+        description: "Clock the operator reports on, checked against EIA's bulk files."
+        data_tests: [not_null]
+      - name: is_generation_only
+        data_type: boolean
+        description: "True when the operator serves no customers, so it reports no demand."
+        data_tests: [not_null]
+      - name: is_forecast_comparable
+        data_type: boolean
+        description: "False for the eight operators EIA says should not be compared with their forecast."
+        data_tests: [not_null]
+      - name: status
+        data_type: string
+        description: "not_yet_active, active or retired."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ["not_yet_active", "active", "retired"]}
+      - name: valid_from
+        data_type: date
+        description: "First local day of this status. 1900-01-01 means before EIA's records."
+        data_tests: [not_null]
+      - name: valid_to
+        data_type: date
+        description: "First local day of the next status. Null when current."
+      - name: is_current
+        data_type: boolean
+        description: "True for the latest status."
+        data_tests: [not_null]
+  - name: dim_date
+    description: "One calendar day."
+    columns:
+      - name: date_day
+        data_type: date
+        description: "Calendar day."
+        data_tests: [unique, not_null]
+      - name: year_number
+        data_type: int
+        description: "Year."
+      - name: quarter_number
+        data_type: int
+        description: "Quarter, 1 to 4."
+      - name: month_number
+        data_type: int
+        description: "Month, 1 to 12."
+      - name: month_name
+        data_type: string
+        description: "Month name."
+      - name: month_start
+        data_type: date
+        description: "First day of the month."
+      - name: iso_weekday
+        data_type: int
+        description: "1 is Monday, 7 is Sunday."
+      - name: weekday_name
+        data_type: string
+        description: "Day name."
+      - name: is_weekend
+        data_type: boolean
+        description: "Saturday or Sunday."
+      - name: season
+        data_type: string
+        description: "Meteorological season."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ["winter", "spring", "summer", "autumn"]}
+  - name: dim_hour
+    description: "One local clock hour."
+    columns:
+      - name: local_hour
+        data_type: int
+        description: "0 to 23, the hour's start."
+        data_tests: [unique, not_null]
+      - name: hour_label
+        data_type: string
+        description: "For example 07:00."
+      - name: part_of_day
+        data_type: string
+        description: "night, morning, afternoon or evening."
+  - name: dim_fuel
+    description: "One EIA energy source."
+    columns:
+      - name: fuel_code
+        data_type: string
+        description: "EIA code."
+        data_tests: [unique, not_null]
+      - name: fuel_name
+        data_type: string
+        description: "EIA name."
+        data_tests: [not_null]
+      - name: fuel_group
+        data_type: string
+        description: "fossil, nuclear, renewable, storage or other."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ["fossil", "nuclear", "renewable", "storage", "other"]}
+  - name: fct_demand_hourly
+    description: "One operator and hour, latest published values. Bad values are kept and labelled, never removed."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [ba_code, period_utc]
+    columns:
+      - name: ba_code
+        data_type: string
+        description: "EIA code."
+        data_tests: [not_null]
+      - name: period_utc
+        data_type: timestamp
+        description: "End of the hour, UTC."
+        data_tests: [not_null]
+      - name: ba_key
+        data_type: string
+        description: "Operator status on that day."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_ba'), field: ba_key}
+      - name: local_date
+        data_type: date
+        description: "Local day."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_day}
+      - name: local_hour
+        data_type: int
+        description: "Local hour start. Appears twice on a 25-hour day."
+        data_tests: [not_null]
+      - name: demand_mwh
+        data_type: double
+        description: "Latest demand."
+      - name: forecast_mwh
+        data_type: double
+        description: "Latest day-ahead forecast."
+      - name: net_generation_mwh
+        data_type: double
+        description: "Latest net generation."
+      - name: demand_quality
+        data_type: string
+        description: "ok, missing, zero, negative or spike."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ["ok", "missing", "zero", "negative", "spike"]}
+      - name: forecast_quality
+        data_type: string
+        description: "ok, missing, zero, negative or spike."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ["ok", "missing", "zero", "negative", "spike"]}
+      - name: demand_first_captured_at
+        data_type: timestamp
+        description: "Load that first held this hour's demand."
+      - name: demand_versions
+        data_type: int
+        description: "Number of distinct demand values captured in sequence."
+        data_tests: [not_null]
+      - name: is_revision_tracked
+        data_type: boolean
+        description: "True when demand was first captured within 48 hours. Only these hours count in revision rates."
+        data_tests: [not_null]
+  - name: fct_forecast_error
+    description: "One operator and hour where demand and forecast are both usable."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [ba_code, period_utc]
+    columns:
+      - name: ba_code
+        data_type: string
+        description: "EIA code."
+        data_tests: [not_null]
+      - name: period_utc
+        data_type: timestamp
+        description: "End of the hour, UTC."
+        data_tests: [not_null]
+      - name: ba_key
+        data_type: string
+        description: "Operator status on that day."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_ba'), field: ba_key}
+      - name: local_date
+        data_type: date
+        description: "Local day."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_day}
+      - name: local_hour
+        data_type: int
+        description: "Local hour start."
+        data_tests: [not_null]
+      - name: demand_mwh
+        data_type: double
+        description: "Actual demand."
+        data_tests: [not_null]
+      - name: forecast_mwh
+        data_type: double
+        description: "Day-ahead forecast."
+        data_tests: [not_null]
+      - name: error_mwh
+        data_type: double
+        description: "Actual minus forecast. Positive is an under-forecast."
+        data_tests: [not_null]
+      - name: absolute_error_mwh
+        data_type: double
+        description: "Size of the error."
+        data_tests: [not_null]
+      - name: is_rankable
+        data_type: boolean
+        description: "False when EIA says the comparison is not meaningful."
+        data_tests: [not_null]
+  - name: fct_revision
+    description: "One change to a published value after it was first captured."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [ba_code, series, period_utc, version_no]
+    columns:
+      - name: revision_key
+        data_type: string
+        description: "Key for one change."
+        data_tests: [unique, not_null]
+      - name: ba_code
+        data_type: string
+        description: "EIA code."
+        data_tests: [not_null]
+      - name: period_utc
+        data_type: timestamp
+        description: "End of the hour that changed, UTC."
+        data_tests: [not_null]
+      - name: series
+        data_type: string
+        description: "demand, forecast or net_generation."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ["demand", "forecast", "net_generation"]}
+      - name: version_no
+        data_type: int
+        description: "2 for the first change, then 3 and so on."
+        data_tests: [not_null]
+      - name: ba_key
+        data_type: string
+        description: "Operator status on that day."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_ba'), field: ba_key}
+      - name: local_date
+        data_type: date
+        description: "Local day of the hour."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_day}
+      - name: revised_at
+        data_type: timestamp
+        description: "Load in which the new value was first seen."
+        data_tests: [not_null]
+      - name: previous_value_mwh
+        data_type: double
+        description: "Value before."
+      - name: new_value_mwh
+        data_type: double
+        description: "Value after."
+      - name: change_mwh
+        data_type: double
+        description: "New minus previous. Null when either is missing."
+      - name: revision_kind
+        data_type: string
+        description: "corrected, filled_in or withdrawn."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ["corrected", "filled_in", "withdrawn"]}
+      - name: hours_after_period
+        data_type: double
+        description: "Hours from the end of the hour to the change being seen."
+        data_tests: [not_null]
+  - name: agg_ba_daily
+    description: "One operator and local day. Add up MWh and hours before dividing; do not average ratios."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [ba_code, local_date]
+    columns:
+      - name: ba_code
+        data_type: string
+        description: "EIA code."
+        data_tests: [not_null]
+      - name: local_date
+        data_type: date
+        description: "Local day."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_day}
+      - name: ba_key
+        data_type: string
+        description: "Operator status on that day."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_ba'), field: ba_key}
+      - name: hours_in_day
+        data_type: int
+        description: "23, 24 or 25, from the operator's clock."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [23, 24, 25], quote: false}
+      - name: hours_with_demand
+        data_type: int
+        description: "Hours with usable demand."
+        data_tests: [not_null]
+      - name: hours_with_bad_demand
+        data_type: int
+        description: "Hours that are zero, negative or a spike."
+        data_tests: [not_null]
+      - name: demand_mwh
+        data_type: double
+        description: "Usable demand. Too low when hours are missing."
+      - name: hours_compared
+        data_type: int
+        description: "Hours with usable demand and forecast."
+        data_tests: [not_null]
+      - name: compared_demand_mwh
+        data_type: double
+        description: "Demand in the compared hours. The divisor for WAPE and bias."
+      - name: error_mwh
+        data_type: double
+        description: "Sum of errors."
+      - name: absolute_error_mwh
+        data_type: double
+        description: "Sum of absolute errors."
+      - name: wape
+        data_type: double
+        description: "absolute_error_mwh / compared_demand_mwh."
+      - name: bias
+        data_type: double
+        description: "error_mwh / compared_demand_mwh. Positive leans low."
+      - name: peak_demand_mwh
+        data_type: double
+        description: "Highest compared hour."
+      - name: peak_hour_error_mwh
+        data_type: double
+        description: "Error in that hour."
+      - name: hours_tracked
+        data_type: int
+        description: "Hours captured soon enough to count in revision rates."
+        data_tests: [not_null]
+      - name: hours_revised
+        data_type: int
+        description: "Tracked hours whose demand changed later."
+        data_tests: [not_null]

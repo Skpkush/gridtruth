@@ -7,6 +7,11 @@ models:
   gridtruth:
     staging:
       +materialized: view
+    intermediate:
+      +materialized: table
+    marts:
+      +materialized: table
+      +contract: {enforced: true}
 seeds:
   gridtruth:
     seed_balancing_authority:
