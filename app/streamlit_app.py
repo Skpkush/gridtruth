@@ -16,6 +16,7 @@ from app import metrics, source  # noqa: E402
 LOCAL = Path(os.environ.get("GRIDTRUTH_DATA", Path(__file__).parent / "data"))
 BLUE, ORANGE, MUTED = "#257de0", "#f47230", "#666666"
 REPO = "https://github.com/Skpkush/gridtruth"
+WITHOUT = "Without Southwest Power Pool and California"
 
 st.set_page_config(page_title="GridTruth: how wrong are US grid forecasts?", page_icon="⚡", layout="wide")
 
@@ -40,6 +41,10 @@ def line(rows, height=300):
         y=alt.Y("miss:Q", title=None, scale=alt.Scale(zero=False), axis=alt.Axis(format=".1%", tickCount=5)),
         tooltip=[alt.Tooltip("month:T", title="Month", format="%b %Y"), alt.Tooltip("miss:Q", title="Miss", format=".1%")],
     )
+    if "series" in rows:
+        chart = chart.encode(color=alt.Color(
+            "series:N", scale=alt.Scale(domain=["As published", WITHOUT], range=[ORANGE, BLUE]),
+            legend=alt.Legend(title=None, orient="top", labelLimit=400, columns=1)))
     st.altair_chart(style(chart, height), width="stretch")
 
 
@@ -101,8 +106,15 @@ for column, (label, value, note) in zip(st.columns(4), [
 left, right = st.columns(2, gap="large")
 with left:
     st.subheader("How big is the miss?")
+    shown = ranked_daily[ranked_daily["local_date"] <= day]
+    published = metrics.miss_by_month(shown).assign(series="As published")
+    without = metrics.miss_by_month(shown[~shown["ba_code"].isin(["SWPP", "CISO"])]).assign(series=WITHOUT)
     st.caption("Error as a share of demand, by month. The scale does not start at zero, and the latest month is not finished.")
-    line(metrics.miss_by_month(ranked_daily[ranked_daily["local_date"] <= day]))
+    line(pd.concat([published, without]))
+    st.caption(
+        "Two operators explain most of the rise since 2024. Southwest Power Pool's forecast jumped in May 2025 while demand "
+        f"did not, and California's miss follows its battery charging. Both look like reporting differences. [See why]({REPO}/blob/main/docs/case-study.md)."
+    )
 with right:
     st.subheader(f"Largest misses on {day:%d %B %Y}".replace(" 0", " "))
     st.caption("Error as a share of demand on the latest complete day.")
