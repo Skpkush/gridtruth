@@ -97,3 +97,36 @@ unit_tests:
     expect:
       rows:
         - {hours_in_day: 25, hours_with_demand: 2, hours_with_bad_demand: 1, demand_mwh: 400, wape: 0.15, bias: -0.05, peak_hour_error_mwh: -40, hours_tracked: 2, hours_revised: 1}
+
+  - name: weather_slopes_come_from_earlier_years_only
+    description: 2024 errors are exactly 100 MWh per degree of cooling miss. 2025 is a wild 900. The 2025 fit must still say 100.
+    model: int_weather_fit
+    given:
+      - input: ref('dim_date')
+        format: sql
+        rows: |
+          select date '2024-07-01' as date_day, 'summer' as season
+          union all select date '2025-07-01', 'summer'
+      - input: ref('fct_demand_hourly')
+        format: sql
+        rows: |
+          select 'PJM' as ba_code, timestampadd(hour, id, timestamp '2024-07-01 00:00:00') as period_utc,
+              date '2024-07-01' as local_date, 1000 + 100 * (id % 5 + 1) as demand_mwh, 1000 as forecast_mwh,
+              'ok' as demand_quality, 'ok' as forecast_quality
+          from range(300)
+          union all
+          select 'PJM', timestampadd(hour, id, timestamp '2025-07-01 00:00:00'),
+              date '2025-07-01', 1000 + 900 * (id % 5 + 1), 1000, 'ok', 'ok'
+          from range(300)
+      - input: ref('int_weather_miss')
+        format: sql
+        rows: |
+          select 'PJM' as ba_code, timestampadd(hour, id, timestamp '2024-07-01 00:00:00') as period_utc,
+              id % 5 + 1 as cooling_miss_c, 0 as heating_miss_c
+          from range(300)
+          union all
+          select 'PJM', timestampadd(hour, id, timestamp '2025-07-01 00:00:00'), id % 5 + 1, 0
+          from range(300)
+    expect:
+      rows:
+        - {ba_code: PJM, season: summer, test_year: 2025, training_hours: 300, cooling_mwh_per_c: 100, heating_mwh_per_c: 0}

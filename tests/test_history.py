@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from ingestion import eia, history
+from ingestion import eia, history, weather_history
 from ingestion.http import SourceError
 
 
@@ -34,3 +34,12 @@ def test_future_months_are_refused(monkeypatch):
     monkeypatch.setenv("EIA_API_KEY", "k")
     with pytest.raises(SystemExit):
         history.main(["--from", "2022-01", "--to", "2999-01"])
+
+
+def test_weather_quarters_cover_a_leap_year_and_stop_at_the_last_day():
+    last = datetime(2024, 12, 31, tzinfo=timezone.utc)
+    spans = list(weather_history.quarters(2024, last))
+    assert sum((end - start).days + 1 for start, end in spans) == 366
+    assert all(b[0] - a[1] == timedelta(days=1) for a, b in zip(spans, spans[1:]))
+    short = list(weather_history.quarters(2024, datetime(2024, 5, 3, tzinfo=timezone.utc)))
+    assert short[-1][1].month == 5 and len(short) == 2

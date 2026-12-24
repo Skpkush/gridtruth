@@ -242,6 +242,49 @@ models:
         data_type: boolean
         description: "False when EIA says the comparison is not meaningful."
         data_tests: [not_null]
+      - name: temperature_miss_c
+        data_type: double
+        description: "Temperature minus the one predicted 24 hours earlier."
+      - name: weather_error_mwh
+        data_type: double
+        description: "Part of the error that the temperature miss explains, from slopes fitted on earlier years. Null for 2022."
+      - name: unexplained_error_mwh
+        data_type: double
+        description: "The rest. It also holds model error, rooftop solar, outages and bad data."
+  - name: agg_weather_explained
+    description: "One operator and year: share of forecast error variance explained by temperature miss, on hours the fit never saw."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [ba_code, test_year]
+    columns:
+      - name: ba_code
+        data_type: string
+        description: "EIA code."
+        data_tests: [not_null]
+      - name: test_year
+        data_type: int
+        description: "Year scored."
+        data_tests: [not_null]
+      - name: is_rankable
+        data_type: boolean
+        description: "False when EIA says the comparison is not meaningful."
+        data_tests: [not_null]
+      - name: hours_scored
+        data_type: int
+        description: "Hours scored."
+        data_tests: [not_null]
+      - name: error_variance
+        data_type: double
+        description: "Variance of the error."
+        data_tests: [not_null]
+      - name: unexplained_variance
+        data_type: double
+        description: "Variance left after the weather part."
+        data_tests: [not_null]
+      - name: weather_explained_share
+        data_type: double
+        description: "1 minus unexplained over total variance. Can be negative."
   - name: fct_revision
     description: "One change to a published value after it was first captured."
     data_tests:
