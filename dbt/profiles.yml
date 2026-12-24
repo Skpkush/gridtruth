@@ -1,0 +1,12 @@
+# No secrets here: values come from environment variables. See the README.
+gridtruth:
+  target: dev
+  outputs:
+    dev:
+      type: databricks
+      catalog: workspace
+      schema: analytics
+      host: "{{ env_var('DBT_HOST') }}"
+      http_path: "{{ env_var('DBT_HTTP_PATH') }}"
+      token: "{{ env_var('DBT_ACCESS_TOKEN') }}"
+      threads: 4

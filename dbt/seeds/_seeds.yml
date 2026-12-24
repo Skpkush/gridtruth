@@ -1,0 +1,33 @@
+version: 2
+seeds:
+  - name: seed_balancing_authority
+    description: >
+      US balancing authorities, from EIA's reference tables (23 December 2026).
+      clock_zone was checked against every hour in EIA's bulk files since 2022. EIA lists
+      MISO and LGEE as Eastern, but both report on UTC-5 all year. is_forecast_comparable
+      is false for the eight operators EIA says cannot be compared meaningfully.
+    columns:
+      - name: ba_code
+        data_tests: [unique, not_null]
+      - name: region_code
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('seed_region')
+                field: region_code
+  - name: seed_region
+    description: EIA regions and the US total. They include EIA's imputed values.
+    columns:
+      - name: region_code
+        data_tests: [unique, not_null]
+  - name: seed_fuel
+    description: EIA energy source codes.
+    columns:
+      - name: fuel_code
+        data_tests: [unique, not_null]
+  - name: seed_eia_daily_demand
+    description: EIA's published daily demand for three operators, fetched 24 December 2026. Used only to check our totals.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [ba_code, local_date]

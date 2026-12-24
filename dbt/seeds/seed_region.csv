@@ -1,0 +1,15 @@
+region_code,region_name,clock_zone
+CAL,California,America/Los_Angeles
+CAR,Carolinas,America/New_York
+CENT,Central,America/Chicago
+FLA,Florida,America/New_York
+MIDA,Mid-Atlantic,America/New_York
+MIDW,Midwest,America/New_York
+NE,New England,America/New_York
+NW,Northwest,America/Denver
+NY,New York,America/New_York
+SE,Southeast,America/Chicago
+SW,Southwest,America/Phoenix
+TEN,Tennessee,America/Chicago
+TEX,Texas,America/Chicago
+US48,United States Lower 48,America/New_York

@@ -1,0 +1,15 @@
+name: gridtruth
+version: "1.0.0"
+profile: gridtruth
+flags:
+  send_anonymous_usage_stats: false
+models:
+  gridtruth:
+    staging:
+      +materialized: view
+seeds:
+  gridtruth:
+    seed_balancing_authority:
+      +column_types: {activated_on: date, retired_on: date}
+    seed_eia_daily_demand:
+      +column_types: {local_date: date, demand_mwh: double}

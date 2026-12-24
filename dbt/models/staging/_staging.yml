@@ -1,0 +1,103 @@
+version: 2
+models:
+  - name: stg_eia__demand
+    description: Typed demand, forecast and net generation. Every load is kept.
+    columns:
+      - name: ba_code
+        description: Balancing authority code, or a region code when is_region is true.
+        data_tests: [not_null]
+      - name: is_region
+        description: Null would mean the code is missing from both seeds.
+        data_tests: [not_null]
+      - name: period_utc
+        description: End of the hour, in UTC.
+        data_tests: [not_null]
+      - name: local_date
+        description: Local day the hour belongs to, on the operator's own reporting clock.
+        data_tests: [not_null]
+      - name: series
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [demand, forecast, net_generation]
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [ba_code, period_utc, series, ingested_at]
+  - name: stg_eia__fuel
+    description: Typed net generation by fuel. Every load is kept.
+    columns:
+      - name: period_utc
+        data_tests: [not_null]
+      - name: fuel_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('seed_fuel')
+                field: fuel_code
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [ba_code, period_utc, fuel_code, ingested_at]
+  - name: stg_weather__hourly
+    description: Typed hourly temperatures. Every load is kept.
+    columns:
+      - name: observed_at_utc
+        data_tests: [not_null]
+      - name: temperature_c
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: -60, max_value: 60}
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [location_id, observed_at_utc, ingested_at]
+
+unit_tests:
+  - name: local_day_follows_each_operators_clock
+    description: >
+      The hour ending at local midnight belongs to the day before. New York changes
+      clocks on 2 November 2025; MISO stays on UTC-5 all year.
+    model: stg_eia__demand
+    given:
+      - input: source('raw', 'raw_eia_region')
+        rows:
+          - {respondent: PJM, period: "2025-11-02T04", type: D, value: "1", ingested_at: "2026-01-01 00:00:00"}
+          - {respondent: PJM, period: "2025-11-02T05", type: D, value: "2", ingested_at: "2026-01-01 00:00:00"}
+          - {respondent: PJM, period: "2025-11-03T05", type: D, value: "3", ingested_at: "2026-01-01 00:00:00"}
+          - {respondent: PJM, period: "2025-11-03T06", type: D, value: "4", ingested_at: "2026-01-01 00:00:00"}
+          - {respondent: MISO, period: "2025-07-02T05", type: D, value: "5", ingested_at: "2026-01-01 00:00:00"}
+          - {respondent: MISO, period: "2025-07-02T06", type: D, value: "6", ingested_at: "2026-01-01 00:00:00"}
+      - input: ref('seed_balancing_authority')
+        rows:
+          - {ba_code: PJM, clock_zone: America/New_York}
+          - {ba_code: MISO, clock_zone: Etc/GMT+5}
+      - input: ref('seed_region')
+        rows: []
+    expect:
+      rows:
+        - {ba_code: PJM, value_mwh: 1, local_date: "2025-11-01"}
+        - {ba_code: PJM, value_mwh: 2, local_date: "2025-11-02"}
+        - {ba_code: PJM, value_mwh: 3, local_date: "2025-11-02"}
+        - {ba_code: PJM, value_mwh: 4, local_date: "2025-11-03"}
+        - {ba_code: MISO, value_mwh: 5, local_date: "2025-07-01"}
+        - {ba_code: MISO, value_mwh: 6, local_date: "2025-07-02"}
+  - name: repeated_hour_in_one_load_is_kept_once
+    model: stg_eia__demand
+    given:
+      - input: source('raw', 'raw_eia_region')
+        rows:
+          - {respondent: PJM, period: "2025-11-02T06", type: D, value: "10", ingested_at: "2026-01-01 00:00:00"}
+          - {respondent: PJM, period: "2025-11-02T06", type: D, value: "12", ingested_at: "2026-01-01 00:00:00"}
+          - {respondent: PJM, period: "2025-11-02T06", type: D, value: "11", ingested_at: "2026-01-02 00:00:00"}
+      - input: ref('seed_balancing_authority')
+        rows:
+          - {ba_code: PJM, clock_zone: America/New_York}
+      - input: ref('seed_region')
+        rows: []
+    expect:
+      rows:
+        - {ba_code: PJM, value_mwh: 12}
+        - {ba_code: PJM, value_mwh: 11}

@@ -34,10 +34,19 @@ EIA's six-month bulk files are a cross-check only:
 `python -m ingestion.backfill --from-year 2022` downloads them to `data/backfill/`.
 [Decision 001](docs/decisions/001-history-source.md) explains why they are not the main source.
 
+## Warehouse
+
+`python -m ingestion.load <folder>` uploads Parquet files to Databricks and appends
+them to the tables in `workspace.raw`. It is safe to repeat: each file loads once.
+
+dbt then builds typed staging views in `workspace.analytics`. Tests cover keys, clock
+changes, and daily totals against EIA's published figures.
+
 ## Known limits
 
 - EIA `period` is in UTC and marks the **end** of the hour.
 - Values are stored as the text EIA sent. Typing and cleaning happen in dbt.
+- MISO and LG&E (`LGEE`) report on UTC-5 all year, so they have no 23 or 25-hour days. EIA lists them as Eastern.
 - `temperature_2m` is the weather model's latest value, not a station reading.
 - Weather uses the GFS model because its history reaches back to January 2022.
 - Weather covers 80 cities. The city-to-operator map with population weights is not built yet.
@@ -55,6 +64,24 @@ pip install -r requirements-dev.txt
 pytest
 python -m ingestion.run --days 3
 ```
+
+To use Databricks, install its CLI and sign in with
+`databricks auth login --profile gridtruth`. Then, in PowerShell:
+
+```powershell
+pip install -r requirements-dbt.txt
+$env:DATABRICKS_CONFIG_PROFILE = "gridtruth"
+python -m ingestion.load data/raw
+
+$env:DBT_HOST = "<workspace>.cloud.databricks.com"
+$env:DBT_HTTP_PATH = "/sql/1.0/warehouses/<warehouse id>"
+$env:DBT_ACCESS_TOKEN = (databricks auth token --profile gridtruth | ConvertFrom-Json).access_token
+cd dbt
+dbt deps
+dbt build
+```
+
+The access token is short-lived. Run that line again if dbt reports an expired token.
 
 Portfolio project, non-commercial. Data: U.S. Energy Information Administration
 and [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).

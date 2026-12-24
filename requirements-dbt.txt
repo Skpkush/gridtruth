@@ -1,0 +1,2 @@
+-r requirements-databricks.txt
+dbt-databricks>=1.10,<2
