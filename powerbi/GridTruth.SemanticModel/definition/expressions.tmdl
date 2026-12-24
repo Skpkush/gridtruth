@@ -1,0 +1,18 @@
+/// Workspace address.
+expression Databricks_Host = "your-workspace.cloud.databricks.com" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: de1cba41-c97c-5fe0-b06d-0dad7d7e8930
+
+	annotation PBI_ResultType = Text
+
+/// SQL warehouse path.
+expression Databricks_HTTP_Path = "/sql/1.0/warehouses/your-warehouse-id" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: fa09e226-0556-5797-9f5d-9812e87ae46a
+
+	annotation PBI_ResultType = Text
+
+/// analytics is published. analytics_dev is for local work.
+expression Databricks_Schema = "analytics" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 5f3f5fd9-2a6e-5f7e-bf4d-ae80695083c0
+
+	annotation PBI_ResultType = Text
+

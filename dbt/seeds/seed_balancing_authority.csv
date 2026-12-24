@@ -1,73 +1,73 @@
-ba_code,ba_name,region_code,clock_zone,is_generation_only,is_forecast_comparable,is_active,activated_on,retired_on
-AEC,PowerSouth Energy Cooperative,SE,America/Chicago,false,true,false,,2021-09-01
-AECI,"Associated Electric Cooperative, Inc.",MIDW,America/Chicago,false,true,true,,
-AVA,Avista Corporation,NW,America/Los_Angeles,false,false,true,,
-AVRN,"Avangrid Renewables, LLC",NW,America/Los_Angeles,true,true,true,2018-07-31,
-AZPS,Arizona Public Service Company,SW,America/Phoenix,false,true,true,,
-BANC,Balancing Authority of Northern California,CAL,America/Los_Angeles,false,true,true,,
-BHBA,Black Hills Energy,NW,America/Denver,false,true,true,2026-04-01,
-BPAT,Bonneville Power Administration,NW,America/Los_Angeles,false,true,true,,
-CHPD,Public Utility District No. 1 of Chelan County,NW,America/Los_Angeles,false,true,true,,
-CISO,California Independent System Operator,CAL,America/Los_Angeles,false,true,true,,
-CPLE,Duke Energy Progress East,CAR,America/New_York,false,true,true,,
-CPLW,Duke Energy Progress West,CAR,America/New_York,false,true,true,,
-DEAA,"Arlington Valley, LLC",SW,America/Phoenix,true,true,true,,
-DOPD,PUD No. 1 of Douglas County,NW,America/Los_Angeles,false,true,true,,
-DUK,Duke Energy Carolinas,CAR,America/New_York,false,true,true,,
-EEI,"Electric Energy, Inc.",MIDW,America/Chicago,true,true,false,,2020-02-29
-EPE,El Paso Electric Company,SW,America/Phoenix,false,true,true,,
-ERCO,"Electric Reliability Council of Texas, Inc.",TEX,America/Chicago,false,true,true,,
-FMPP,Florida Municipal Power Pool,FLA,America/New_York,false,true,true,,
-FPC,"Duke Energy Florida, Inc.",FLA,America/New_York,false,false,true,,
-FPL,Florida Power & Light Co.,FLA,America/New_York,false,true,true,,
-GCPD,"Public Utility District No. 2 of Grant County, Washington",NW,America/Los_Angeles,false,true,true,,
-GLHB,GridLiance,MIDW,America/Chicago,true,true,false,2020-02-29,2022-09-01
-GRID,"Gridforce Energy Management, LLC",NW,America/Los_Angeles,true,true,true,,
-GRIF,"Griffith Energy, LLC",SW,America/Phoenix,true,true,false,,2023-11-01
-GRMA,"Gila River Power, LLC",SW,America/Phoenix,true,true,false,,2018-05-03
-GVL,Gainesville Regional Utilities,FLA,America/New_York,false,false,true,,
-GWA,"NaturEner Power Watch, LLC",NW,America/Denver,true,true,true,,
-HGMA,"New Harquahala Generating Company, LLC",SW,America/Phoenix,true,true,false,,2025-06-01
-HST,City of Homestead,FLA,America/New_York,false,true,true,,
-IID,Imperial Irrigation District,CAL,America/Los_Angeles,false,true,true,,
-IPCO,Idaho Power Company,NW,America/Los_Angeles,false,true,true,,
-ISNE,ISO New England,NE,America/New_York,false,true,true,,
-JEA,JEA,FLA,America/New_York,false,true,true,,
-LDWP,Los Angeles Department of Water and Power,CAL,America/Los_Angeles,false,true,true,,
-LGEE,Louisville Gas and Electric Company and Kentucky Utilities Company,MIDW,Etc/GMT+5,false,false,true,,
-MISO,"Midcontinent Independent System Operator, Inc.",MIDW,Etc/GMT+5,false,true,true,,
-NEVP,Nevada Power Company,NW,America/Los_Angeles,false,true,true,,
-NSB,Utilities Commission of New Smyrna Beach,FLA,America/New_York,false,true,false,,2020-01-08
-NWMT,NorthWestern Corporation,NW,America/Denver,false,true,true,,
-NYIS,New York Independent System Operator,NY,America/New_York,false,true,true,,
-OVEC,Ohio Valley Electric Corporation,MIDA,America/New_York,false,true,false,,2018-12-01
-PACE,PacifiCorp East,NW,America/Denver,false,true,true,,
-PACW,PacifiCorp West,NW,America/Los_Angeles,false,true,true,,
-PGE,Portland General Electric Company,NW,America/Los_Angeles,false,true,true,,
-PJM,"PJM Interconnection, LLC",MIDA,America/New_York,false,true,true,,
-PNM,Public Service Company of New Mexico,SW,America/Phoenix,false,true,true,,
-PSCO,Public Service Company of Colorado,NW,America/Denver,false,true,true,,
-PSEI,"Puget Sound Energy, Inc.",NW,America/Los_Angeles,false,false,true,,
-SC,South Carolina Public Service Authority,CAR,America/New_York,false,true,true,,
-SCEG,"Dominion Energy South Carolina, Inc.",CAR,America/New_York,false,true,true,,
-SCL,Seattle City Light,NW,America/Los_Angeles,false,true,true,,
-SEC,Seminole Electric Cooperative,FLA,America/New_York,false,false,true,,
-SEPA,Southeastern Power Administration,SE,America/Chicago,true,true,true,,
-SIKE,Sikeston Board Of Municipal Utilities,MIDW,America/Chicago,true,true,true,2025-06-01,
-SOCO,"Southern Company Services, Inc. - Trans",SE,America/Chicago,false,true,true,,
-SPA,Southwestern Power Administration,CENT,America/Chicago,false,false,true,,
-SRP,Salt River Project Agricultural Improvement and Power District,SW,America/Phoenix,false,true,true,,
-SWPP,Southwest Power Pool,CENT,America/Chicago,false,true,true,,
-SWPW,Southwest Power Pool West Balancing Authority Area,NW,America/Chicago,false,true,true,2026-04-01,
-TAL,City of Tallahassee,FLA,America/New_York,false,true,true,,
-TEC,Tampa Electric Company,FLA,America/New_York,false,true,true,,
-TEPC,Tucson Electric Power,SW,America/Phoenix,false,false,true,,
-TIDC,Turlock Irrigation District,CAL,America/Los_Angeles,false,true,true,,
-TPWR,"City of Tacoma, Department of Public Utilities, Light Division",NW,America/Los_Angeles,false,true,true,,
-TVA,Tennessee Valley Authority,TEN,America/Chicago,false,true,true,,
-WACM,Western Area Power Administration - Rocky Mountain Region,NW,America/Phoenix,false,true,false,,2026-04-01
-WALC,Western Area Power Administration - Desert Southwest Region,SW,America/Phoenix,false,true,true,,
-WAUE,Western Area Power Administration - Upper Great Plains East,NW,America/Denver,false,true,false,,2015-10-01
-WAUW,Western Area Power Administration - Upper Great Plains West,NW,America/Denver,false,true,false,,2026-04-01
-WWA,"NaturEner Wind Watch, LLC",NW,America/Denver,true,true,false,,2025-10-01
-YAD,"Alcoa Power Generating, Inc. - Yadkin Division",CAR,America/New_York,true,true,true,,
+ba_code,ba_name,region_code,clock_zone,is_generation_only,is_forecast_comparable,is_active,activated_on,retired_on,needs_check
+AEC,PowerSouth Energy Cooperative,SE,America/Chicago,false,true,false,,2021-09-01,false
+AECI,"Associated Electric Cooperative, Inc.",MIDW,America/Chicago,false,true,true,,,false
+AVA,Avista Corporation,NW,America/Los_Angeles,false,false,true,,,false
+AVRN,"Avangrid Renewables, LLC",NW,America/Los_Angeles,true,true,true,2018-07-31,,false
+AZPS,Arizona Public Service Company,SW,America/Phoenix,false,true,true,,,false
+BANC,Balancing Authority of Northern California,CAL,America/Los_Angeles,false,true,true,,,false
+BHBA,Black Hills Energy,NW,America/Denver,false,true,true,2026-04-01,,false
+BPAT,Bonneville Power Administration,NW,America/Los_Angeles,false,true,true,,,false
+CHPD,Public Utility District No. 1 of Chelan County,NW,America/Los_Angeles,false,true,true,,,false
+CISO,California Independent System Operator,CAL,America/Los_Angeles,false,true,true,,,false
+CPLE,Duke Energy Progress East,CAR,America/New_York,false,true,true,,,false
+CPLW,Duke Energy Progress West,CAR,America/New_York,false,true,true,,,false
+DEAA,"Arlington Valley, LLC",SW,America/Phoenix,true,true,true,,,false
+DOPD,PUD No. 1 of Douglas County,NW,America/Los_Angeles,false,true,true,,,false
+DUK,Duke Energy Carolinas,CAR,America/New_York,false,true,true,,,false
+EEI,"Electric Energy, Inc.",MIDW,America/Chicago,true,true,false,,2020-02-29,false
+EPE,El Paso Electric Company,SW,America/Phoenix,false,true,true,,,false
+ERCO,"Electric Reliability Council of Texas, Inc.",TEX,America/Chicago,false,true,true,,,false
+FMPP,Florida Municipal Power Pool,FLA,America/New_York,false,true,true,,,false
+FPC,"Duke Energy Florida, Inc.",FLA,America/New_York,false,false,true,,,false
+FPL,Florida Power & Light Co.,FLA,America/New_York,false,true,true,,,false
+GCPD,"Public Utility District No. 2 of Grant County, Washington",NW,America/Los_Angeles,false,true,true,,,false
+GLHB,GridLiance,MIDW,America/Chicago,true,true,false,2020-02-29,2022-09-01,false
+GRID,"Gridforce Energy Management, LLC",NW,America/Los_Angeles,true,true,true,,,false
+GRIF,"Griffith Energy, LLC",SW,America/Phoenix,true,true,false,,2023-11-01,false
+GRMA,"Gila River Power, LLC",SW,America/Phoenix,true,true,false,,2018-05-03,false
+GVL,Gainesville Regional Utilities,FLA,America/New_York,false,false,true,,,false
+GWA,"NaturEner Power Watch, LLC",NW,America/Denver,true,true,true,,,false
+HGMA,"New Harquahala Generating Company, LLC",SW,America/Phoenix,true,true,false,,2025-06-01,false
+HST,City of Homestead,FLA,America/New_York,false,true,true,,,false
+IID,Imperial Irrigation District,CAL,America/Los_Angeles,false,true,true,,,false
+IPCO,Idaho Power Company,NW,America/Los_Angeles,false,true,true,,,false
+ISNE,ISO New England,NE,America/New_York,false,true,true,,,false
+JEA,JEA,FLA,America/New_York,false,true,true,,,false
+LDWP,Los Angeles Department of Water and Power,CAL,America/Los_Angeles,false,true,true,,,false
+LGEE,Louisville Gas and Electric Company and Kentucky Utilities Company,MIDW,Etc/GMT+5,false,false,true,,,false
+MISO,"Midcontinent Independent System Operator, Inc.",MIDW,Etc/GMT+5,false,true,true,,,false
+NEVP,Nevada Power Company,NW,America/Los_Angeles,false,true,true,,,false
+NSB,Utilities Commission of New Smyrna Beach,FLA,America/New_York,false,true,false,,2020-01-08,false
+NWMT,NorthWestern Corporation,NW,America/Denver,false,true,true,,,false
+NYIS,New York Independent System Operator,NY,America/New_York,false,true,true,,,false
+OVEC,Ohio Valley Electric Corporation,MIDA,America/New_York,false,true,false,,2018-12-01,false
+PACE,PacifiCorp East,NW,America/Denver,false,true,true,,,false
+PACW,PacifiCorp West,NW,America/Los_Angeles,false,true,true,,,false
+PGE,Portland General Electric Company,NW,America/Los_Angeles,false,true,true,,,false
+PJM,"PJM Interconnection, LLC",MIDA,America/New_York,false,true,true,,,false
+PNM,Public Service Company of New Mexico,SW,America/Phoenix,false,true,true,,,false
+PSCO,Public Service Company of Colorado,NW,America/Denver,false,true,true,,,true
+PSEI,"Puget Sound Energy, Inc.",NW,America/Los_Angeles,false,false,true,,,false
+SC,South Carolina Public Service Authority,CAR,America/New_York,false,true,true,,,false
+SCEG,"Dominion Energy South Carolina, Inc.",CAR,America/New_York,false,true,true,,,false
+SCL,Seattle City Light,NW,America/Los_Angeles,false,true,true,,,false
+SEC,Seminole Electric Cooperative,FLA,America/New_York,false,false,true,,,false
+SEPA,Southeastern Power Administration,SE,America/Chicago,true,true,true,,,false
+SIKE,Sikeston Board Of Municipal Utilities,MIDW,America/Chicago,true,true,true,2025-06-01,,false
+SOCO,"Southern Company Services, Inc. - Trans",SE,America/Chicago,false,true,true,,,false
+SPA,Southwestern Power Administration,CENT,America/Chicago,false,false,true,,,false
+SRP,Salt River Project Agricultural Improvement and Power District,SW,America/Phoenix,false,true,true,,,true
+SWPP,Southwest Power Pool,CENT,America/Chicago,false,true,true,,,false
+SWPW,Southwest Power Pool West Balancing Authority Area,NW,America/Chicago,false,true,true,2026-04-01,,false
+TAL,City of Tallahassee,FLA,America/New_York,false,true,true,,,false
+TEC,Tampa Electric Company,FLA,America/New_York,false,true,true,,,false
+TEPC,Tucson Electric Power,SW,America/Phoenix,false,false,true,,,false
+TIDC,Turlock Irrigation District,CAL,America/Los_Angeles,false,true,true,,,false
+TPWR,"City of Tacoma, Department of Public Utilities, Light Division",NW,America/Los_Angeles,false,true,true,,,false
+TVA,Tennessee Valley Authority,TEN,America/Chicago,false,true,true,,,false
+WACM,Western Area Power Administration - Rocky Mountain Region,NW,America/Phoenix,false,true,false,,2026-04-01,false
+WALC,Western Area Power Administration - Desert Southwest Region,SW,America/Phoenix,false,true,true,,,false
+WAUE,Western Area Power Administration - Upper Great Plains East,NW,America/Denver,false,true,false,,2015-10-01,false
+WAUW,Western Area Power Administration - Upper Great Plains West,NW,America/Denver,false,true,false,,2026-04-01,false
+WWA,"NaturEner Wind Watch, LLC",NW,America/Denver,true,true,false,,2025-10-01,false
+YAD,"Alcoa Power Generating, Inc. - Yadkin Division",CAR,America/New_York,true,true,true,,,false

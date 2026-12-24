@@ -1,0 +1,74 @@
+/// One operator and hour with usable demand and forecast.
+table fct_forecast_error
+	lineageTag: 2b0464ad-7146-5118-a43e-f8dfcd8ab4b7
+
+	column ba_key
+		dataType: string
+		isHidden
+		lineageTag: efc17597-e2ea-5909-bf11-105121a95f58
+		summarizeBy: none
+		sourceColumn: ba_key
+
+	column local_date
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: c412bc50-cda9-5874-ad35-a9cef39def71
+		summarizeBy: none
+		sourceColumn: local_date
+
+	column local_hour
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 344e8532-3921-5b95-979a-bb30aed9fb0f
+		summarizeBy: none
+		sourceColumn: local_hour
+
+	column demand_mwh
+		dataType: double
+		isHidden
+		lineageTag: 7879d641-6fbd-5e6b-af4e-c5a28b6dd4a6
+		summarizeBy: none
+		sourceColumn: demand_mwh
+
+	column error_mwh
+		dataType: double
+		isHidden
+		lineageTag: 7d91152e-6b83-581c-a4ff-79000a90d6ba
+		summarizeBy: none
+		sourceColumn: error_mwh
+
+	column absolute_error_mwh
+		dataType: double
+		isHidden
+		lineageTag: b4efb13a-07a1-50b8-81e2-365d4632b259
+		summarizeBy: none
+		sourceColumn: absolute_error_mwh
+
+	column weather_error_mwh
+		dataType: double
+		isHidden
+		lineageTag: efe84246-2671-537c-ba46-9c4fcc50ecef
+		summarizeBy: none
+		sourceColumn: weather_error_mwh
+
+	column unexplained_error_mwh
+		dataType: double
+		isHidden
+		lineageTag: 16d0990b-aad3-58f4-b823-a8ce2b30477f
+		summarizeBy: none
+		sourceColumn: unexplained_error_mwh
+
+	partition fct_forecast_error = m
+		mode: import
+		source =
+				let
+				    Catalog = DatabricksMultiCloud.Catalogs(Databricks_Host, Databricks_HTTP_Path, [Catalog = "workspace", Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Workspace = Catalog{[Name = "workspace", Kind = "Database"]}[Data],
+				    Tables = Workspace{[Name = Databricks_Schema, Kind = "Schema"]}[Data],
+				    Source = Tables{[Name = "fct_forecast_error", Kind = "Table"]}[Data],
+				    Columns = Table.SelectColumns(Source, {"ba_key", "local_date", "local_hour", "demand_mwh", "error_mwh", "absolute_error_mwh", "weather_error_mwh", "unexplained_error_mwh"})
+				in
+				    Columns
+

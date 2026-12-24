@@ -6,6 +6,7 @@ seeds:
       clock_zone was checked against every hour in EIA's bulk files since 2022. EIA lists
       MISO and LGEE as Eastern, but both report on UTC-5 all year. is_forecast_comparable
       is false for the eight operators EIA says cannot be compared meaningfully.
+      needs_check is our own flag for errors that look like a reporting difference.
     columns:
       - name: ba_code
         data_tests: [unique, not_null]

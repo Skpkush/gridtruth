@@ -33,6 +33,12 @@ select
     statuses.clock_zone,
     statuses.is_generation_only,
     statuses.is_forecast_comparable,
+    -- Only ranked operators may appear in a best or worst list. See decision 003.
+    case
+        when not statuses.is_forecast_comparable then 'not_comparable'
+        when statuses.needs_check then 'check_first'
+        else 'ranked'
+    end as ranking_group,
     statuses.status,
     statuses.valid_from,
     statuses.valid_to,

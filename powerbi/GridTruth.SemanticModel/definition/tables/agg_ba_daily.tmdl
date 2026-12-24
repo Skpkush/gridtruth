@@ -1,0 +1,76 @@
+/// One operator and local day.
+table agg_ba_daily
+	lineageTag: 3f521cad-9f75-5814-8014-c2724e370ec0
+
+	column ba_key
+		dataType: string
+		isHidden
+		lineageTag: 15cee394-ceb8-5956-8ee9-f094be420094
+		summarizeBy: none
+		sourceColumn: ba_key
+
+	column ba_code
+		dataType: string
+		isHidden
+		lineageTag: 3b557b36-07f6-5c7f-aa48-a2ee64808744
+		summarizeBy: none
+		sourceColumn: ba_code
+
+	column local_date
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: 0bbf5e53-c818-5937-be01-ac44b408a988
+		summarizeBy: none
+		sourceColumn: local_date
+
+	column hours_compared
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 67d4f618-483d-5581-8f98-8da86f0861a4
+		summarizeBy: none
+		sourceColumn: hours_compared
+
+	column peak_demand_mwh
+		dataType: double
+		isHidden
+		lineageTag: 76a611e5-0b1c-5450-a271-e95eb70eba11
+		summarizeBy: none
+		sourceColumn: peak_demand_mwh
+
+	column peak_hour_error_mwh
+		dataType: double
+		isHidden
+		lineageTag: 3e696716-820c-57d6-ad74-baf004a594f9
+		summarizeBy: none
+		sourceColumn: peak_hour_error_mwh
+
+	column hours_tracked
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 63997120-0f88-5ad0-bc44-a23a1a81669d
+		summarizeBy: none
+		sourceColumn: hours_tracked
+
+	column hours_revised
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0ac285b8-38c0-5fc0-a958-3262627c3f3d
+		summarizeBy: none
+		sourceColumn: hours_revised
+
+	partition agg_ba_daily = m
+		mode: import
+		source =
+				let
+				    Catalog = DatabricksMultiCloud.Catalogs(Databricks_Host, Databricks_HTTP_Path, [Catalog = "workspace", Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Workspace = Catalog{[Name = "workspace", Kind = "Database"]}[Data],
+				    Tables = Workspace{[Name = Databricks_Schema, Kind = "Schema"]}[Data],
+				    Source = Tables{[Name = "agg_ba_daily", Kind = "Table"]}[Data],
+				    Columns = Table.SelectColumns(Source, {"ba_key", "ba_code", "local_date", "hours_compared", "peak_demand_mwh", "peak_hour_error_mwh", "hours_tracked", "hours_revised"})
+				in
+				    Columns
+

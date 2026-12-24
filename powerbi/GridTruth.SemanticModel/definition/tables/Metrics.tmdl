@@ -1,0 +1,176 @@
+/// Every measure in the report. Definitions match the dbt models.
+table Metrics
+	lineageTag: f3369190-3543-599c-bf06-b4fe69ebf197
+
+	/// Demand in hours with a usable forecast.
+	measure 'Demand TWh' = DIVIDE(SUM(fct_forecast_error[demand_mwh]), 1000000)
+		formatString: #,0.0
+		displayFolder: Error
+		lineageTag: 9bac9176-753f-5f0d-8aa6-08c8e0b72e2a
+
+	/// Sum of absolute error over sum of demand. Big hours count more, and small demand cannot blow it up.
+	measure WAPE = DIVIDE(SUM(fct_forecast_error[absolute_error_mwh]), SUM(fct_forecast_error[demand_mwh]))
+		formatString: 0.0%
+		displayFolder: Error
+		lineageTag: d567f45f-ba02-5146-9ba4-a47496bb3126
+
+	/// Sum of error over sum of demand. Positive means demand came in above the forecast.
+	measure Bias = DIVIDE(SUM(fct_forecast_error[error_mwh]), SUM(fct_forecast_error[demand_mwh]))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Error
+		lineageTag: 05e7bbf8-5522-53fc-8591-8b2bc07c9755
+
+	/// Size of the error in each day's highest-demand hour, over demand in those hours.
+	measure 'Peak-hour miss' = DIVIDE(SUMX(agg_ba_daily, ABS(agg_ba_daily[peak_hour_error_mwh])), SUM(agg_ba_daily[peak_demand_mwh]))
+		formatString: 0.0%
+		displayFolder: Error
+		lineageTag: 50f57b08-0d80-56b4-b764-d9b885fa2fbd
+
+	/// Most recent day on which at least 40 operators have 23 or more comparable hours.
+	measure 'Latest day' =
+			CALCULATE(
+				MAXX(
+					FILTER(
+						ADDCOLUMNS(
+							VALUES(agg_ba_daily[local_date]),
+							"@operators", CALCULATE(DISTINCTCOUNT(agg_ba_daily[ba_code]), agg_ba_daily[hours_compared] >= 23)
+						),
+						[@operators] >= 40
+					),
+					agg_ba_daily[local_date]
+				),
+				REMOVEFILTERS()
+			)
+		formatString: d mmm yyyy
+		displayFolder: Latest
+		lineageTag: 25b9ad9d-d5cf-55b3-9b84-9f33cce5266f
+
+	/// WAPE on the latest complete day.
+	measure 'WAPE latest day' =
+			VAR LatestDay = [Latest day]
+			RETURN
+				CALCULATE([WAPE], REMOVEFILTERS(dim_date), dim_date[Date] = LatestDay)
+		formatString: 0.0%
+		displayFolder: Latest
+		lineageTag: 951bc9b1-85be-51f8-a5f8-cd672b8acb7a
+
+	/// 1 is the largest miss among the operators shown.
+	measure 'Rank latest day' =
+			IF(
+				NOT ISBLANK([WAPE latest day]),
+				RANKX(ALLSELECTED(dim_ba[Operator code], dim_ba[Operator]), [WAPE latest day])
+			)
+		formatString: 0
+		displayFolder: Latest
+		lineageTag: ff80a668-c5d9-5c01-8c6a-7ac62566208c
+
+	/// WAPE over the 12 months to the latest complete day.
+	measure 'WAPE last 12 months' =
+			VAR LatestDay = [Latest day]
+			RETURN
+				CALCULATE([WAPE], REMOVEFILTERS(dim_date), dim_date[Date] > EDATE(LatestDay, -12), dim_date[Date] <= LatestDay)
+		formatString: 0.0%
+		displayFolder: Latest
+		lineageTag: 352e4b03-9c2e-5eec-8293-5630d11a89d6
+
+	/// Bias over the 12 months to the latest complete day.
+	measure 'Bias last 12 months' =
+			VAR LatestDay = [Latest day]
+			RETURN
+				CALCULATE([Bias], REMOVEFILTERS(dim_date), dim_date[Date] > EDATE(LatestDay, -12), dim_date[Date] <= LatestDay)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Latest
+		lineageTag: 33e065ec-77de-5c9f-9ac5-0aed8addcb74
+
+	/// Peak-hour miss over the 12 months to the latest complete day.
+	measure 'Peak-hour miss last 12 months' =
+			VAR LatestDay = [Latest day]
+			RETURN
+				CALCULATE([Peak-hour miss], REMOVEFILTERS(dim_date), dim_date[Date] > EDATE(LatestDay, -12), dim_date[Date] <= LatestDay)
+		formatString: 0.0%
+		displayFolder: Latest
+		lineageTag: 8aab368d-d015-507d-a158-ec3acf897e91
+
+	/// Sentence for the first page.
+	measure Headline = "Day-ahead demand forecasts missed by " & FORMAT([WAPE last 12 months], "0.0%") & " over the last 12 months"
+		displayFolder: Latest
+		lineageTag: 7d7d2df8-d3f5-59eb-9939-fc54c3d1480f
+
+	/// 1 minus unexplained over total error variance, on years the fit never saw. One operator at a time. Below zero means the fit did not carry over.
+	measure 'Weather-explained share' =
+			VAR Scored = FILTER(fct_forecast_error, NOT ISBLANK(fct_forecast_error[weather_error_mwh]))
+			RETURN
+				IF(
+					HASONEVALUE(dim_ba[Operator code]) && NOT ISEMPTY(Scored),
+					1 - DIVIDE(VARX.P(Scored, fct_forecast_error[unexplained_error_mwh]), VARX.P(Scored, fct_forecast_error[error_mwh]))
+				)
+		formatString: 0.0%
+		displayFolder: Weather
+		lineageTag: e843ffb2-653a-53e8-8170-6b88b91a01eb
+
+	/// Median across operators that have a score. MEDIANX would count a missing score as zero.
+	measure 'Typical weather-explained share' =
+			MEDIANX(
+				FILTER(
+					ADDCOLUMNS(VALUES(dim_ba[Operator code]), "@share", [Weather-explained share]),
+					NOT ISBLANK([@share])
+				),
+				[@share]
+			)
+		formatString: 0.0%
+		displayFolder: Weather
+		lineageTag: f7b0314f-ddd5-51d1-928a-0147288958ef
+
+	/// The rest. It also holds model error, rooftop solar, outages and bad data.
+	measure 'Unexplained share' = IF(NOT ISBLANK([Typical weather-explained share]), 1 - [Typical weather-explained share])
+		formatString: 0.0%
+		displayFolder: Weather
+		lineageTag: 77615e57-0651-5e9a-8daf-87cb61e95252
+
+	/// Operators with a weather score.
+	measure 'Operators scored' = COUNTROWS(FILTER(VALUES(dim_ba[Operator code]), NOT ISBLANK([Weather-explained share])))
+		formatString: 0
+		displayFolder: Weather
+		lineageTag: 457c3f4a-3c2a-51c2-9499-df9c228d5be5
+
+	/// Demand hours first captured within 48 hours.
+	measure 'Hours tracked' = SUM(agg_ba_daily[hours_tracked])
+		formatString: #,0
+		displayFolder: Trust
+		lineageTag: a69bb58c-a824-5149-bd96-a35ce5e16aab
+
+	/// Tracked hours whose demand changed later.
+	measure 'Hours revised' = SUM(agg_ba_daily[hours_revised])
+		formatString: #,0
+		displayFolder: Trust
+		lineageTag: ff277132-43d4-50c7-8e2e-fe563546c20a
+
+	/// Hours revised over hours tracked.
+	measure 'Revision rate' = DIVIDE([Hours revised], [Hours tracked])
+		formatString: 0.0%
+		displayFolder: Trust
+		lineageTag: 9e8e319b-38ae-55f4-8bd9-75e612a2321f
+
+	/// Average size of a change to demand, ignoring direction.
+	measure 'Average revision MWh' = CALCULATE(AVERAGEX(fct_revision, ABS(fct_revision[change_mwh])), fct_revision[series] = "demand")
+		formatString: #,0
+		displayFolder: Trust
+		lineageTag: 87e1c54c-14a7-5889-9a75-8e2ab700eacf
+
+	/// Largest single change to demand.
+	measure 'Largest revision MWh' = CALCULATE(MAXX(fct_revision, ABS(fct_revision[change_mwh])), fct_revision[series] = "demand")
+		formatString: #,0
+		displayFolder: Trust
+		lineageTag: df96495c-2cd2-52d8-b02f-f14c53055d82
+
+	column Blank
+		dataType: string
+		isHidden
+		lineageTag: 12cc1866-a789-5187-996a-1440dc638a74
+		summarizeBy: none
+		sourceColumn: Blank
+
+	partition Metrics = m
+		mode: import
+		source = #table(type table [Blank = text], {})
+

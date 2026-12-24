@@ -1,0 +1,59 @@
+/// One change to a published value.
+table fct_revision
+	lineageTag: 17effcb9-c070-5e71-9e8c-98b1d149e317
+
+	column ba_key
+		dataType: string
+		isHidden
+		lineageTag: 1e95807e-4d98-56ef-a11a-243475f10343
+		summarizeBy: none
+		sourceColumn: ba_key
+
+	column local_date
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: 97f38f25-5c4b-5ba4-8f02-48ff7fc45339
+		summarizeBy: none
+		sourceColumn: local_date
+
+	column series
+		dataType: string
+		isHidden
+		lineageTag: 6ccd131c-55e4-55fd-b1a5-a48ee3fc45bd
+		summarizeBy: none
+		sourceColumn: series
+
+	column 'Revision kind'
+		dataType: string
+		lineageTag: 1ea4011a-e133-5865-aa90-742fdb5624c1
+		summarizeBy: none
+		sourceColumn: revision_kind
+
+	column change_mwh
+		dataType: double
+		isHidden
+		lineageTag: 8746c583-5ecd-5a89-90ac-945372c36e66
+		summarizeBy: none
+		sourceColumn: change_mwh
+
+	column revised_at
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy hh:nn
+		lineageTag: 1e0c9daf-2dfd-58ae-9501-5d77eb5376aa
+		summarizeBy: none
+		sourceColumn: revised_at
+
+	partition fct_revision = m
+		mode: import
+		source =
+				let
+				    Catalog = DatabricksMultiCloud.Catalogs(Databricks_Host, Databricks_HTTP_Path, [Catalog = "workspace", Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Workspace = Catalog{[Name = "workspace", Kind = "Database"]}[Data],
+				    Tables = Workspace{[Name = Databricks_Schema, Kind = "Schema"]}[Data],
+				    Source = Tables{[Name = "fct_revision", Kind = "Table"]}[Data],
+				    Columns = Table.SelectColumns(Source, {"ba_key", "local_date", "series", "revision_kind", "change_mwh", "revised_at"})
+				in
+				    Columns
+

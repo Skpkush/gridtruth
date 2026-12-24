@@ -1,0 +1,37 @@
+/// One local clock hour, named by its start.
+table dim_hour
+	lineageTag: 9dc911bf-eee2-5e33-bbad-834936535973
+
+	column local_hour
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 75cdf0fd-85e8-53ce-b3af-b881d8de5c83
+		summarizeBy: none
+		sourceColumn: local_hour
+
+	column Hour
+		dataType: string
+		lineageTag: a9386b74-6606-51b7-9e98-bb0517e369c9
+		summarizeBy: none
+		sourceColumn: hour_label
+
+	column 'Part of day'
+		dataType: string
+		lineageTag: 3836bf29-a8be-563e-9113-c84aecbdb40a
+		summarizeBy: none
+		sourceColumn: part_of_day
+
+	partition dim_hour = m
+		mode: import
+		source =
+				let
+				    Catalog = DatabricksMultiCloud.Catalogs(Databricks_Host, Databricks_HTTP_Path, [Catalog = "workspace", Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Workspace = Catalog{[Name = "workspace", Kind = "Database"]}[Data],
+				    Tables = Workspace{[Name = Databricks_Schema, Kind = "Schema"]}[Data],
+				    Source = Tables{[Name = "dim_hour", Kind = "Table"]}[Data],
+				    Columns = Table.SelectColumns(Source, {"local_hour", "hour_label", "part_of_day"})
+				in
+				    Columns
+

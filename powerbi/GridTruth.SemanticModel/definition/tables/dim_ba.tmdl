@@ -1,0 +1,54 @@
+/// One operator per status. Ranking group says whether it may appear in a best or worst list.
+table dim_ba
+	lineageTag: 20103a6a-5b63-5bff-a21e-3c2fae675b78
+
+	column ba_key
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: b9af485d-f56f-5cfe-9d27-ef1a1ff92729
+		summarizeBy: none
+		sourceColumn: ba_key
+
+	column 'Operator code'
+		dataType: string
+		lineageTag: 8b0d3d39-9a47-5edc-96a0-0d50584c9239
+		summarizeBy: none
+		sourceColumn: ba_code
+
+	column Operator
+		dataType: string
+		lineageTag: bd7eeedb-ad1c-57d5-97fc-a838baaddad1
+		summarizeBy: none
+		sourceColumn: ba_name
+
+	column Region
+		dataType: string
+		lineageTag: 00054869-cd40-56bf-8a36-bf64460fed16
+		summarizeBy: none
+		sourceColumn: region_name
+
+	column 'Ranking group'
+		dataType: string
+		lineageTag: 4b5dd637-4256-5907-8837-051d5ce3d74b
+		summarizeBy: none
+		sourceColumn: ranking_group
+
+	column Status
+		dataType: string
+		lineageTag: c9db72aa-2df6-5e44-9eeb-e8aa3b25efe3
+		summarizeBy: none
+		sourceColumn: status
+
+	partition dim_ba = m
+		mode: import
+		source =
+				let
+				    Catalog = DatabricksMultiCloud.Catalogs(Databricks_Host, Databricks_HTTP_Path, [Catalog = "workspace", Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Workspace = Catalog{[Name = "workspace", Kind = "Database"]}[Data],
+				    Tables = Workspace{[Name = Databricks_Schema, Kind = "Schema"]}[Data],
+				    Source = Tables{[Name = "dim_ba", Kind = "Table"]}[Data],
+				    Columns = Table.SelectColumns(Source, {"ba_key", "ba_code", "ba_name", "region_name", "ranking_group", "status"})
+				in
+				    Columns
+
