@@ -142,7 +142,7 @@ jobs:
           git commit -q -m "Export web page data"
           git push --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" web-data
 
-  # Off until GitHub Pages is turned on for the repository and PUBLISH_DOCS is set to true.
+  # Needs GitHub Pages turned on. Set PUBLISH_DOCS to anything but true to stop publishing.
   docs:
     needs: warehouse
     if: ${{ !cancelled() && needs.warehouse.result == 'success' && github.ref == 'refs/heads/main' && vars.PUBLISH_DOCS == 'true' }}
