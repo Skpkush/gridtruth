@@ -23,3 +23,31 @@ models:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns: [ba_code, series]
+  - name: int_weather_miss
+    description: >
+      Temperature minus the temperature predicted 24 hours earlier, per operator and hour,
+      averaged over the operator's cities by population. Split at 18 C into cooling and heating.
+      Both temperatures come from the same weather model, not from stations.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [ba_code, period_utc]
+    columns:
+      - name: temperature_miss_c
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments: {min_value: -30, max_value: 30}
+  - name: int_weather_fit
+    description: >
+      MWh of forecast error per degree of cooling and heating miss, by operator, season and test
+      year. Fitted by least squares on the years before the test year only.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [ba_code, season, test_year]
+    columns:
+      - name: cooling_mwh_per_c
+        data_tests: [not_null]
+      - name: heating_mwh_per_c
+        data_tests: [not_null]

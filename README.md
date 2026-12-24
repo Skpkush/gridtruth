@@ -45,7 +45,8 @@ dbt builds these on top:
 |---|---|
 | `int_demand_versions` | One distinct value per operator, hour and series, with when it was first seen and replaced |
 | `fct_demand_hourly` | One operator and hour, latest values, with bad values labelled |
-| `fct_forecast_error` | One operator and hour where demand and forecast are both usable |
+| `fct_forecast_error` | One operator and hour where demand and forecast are both usable, split into weather and unexplained |
+| `agg_weather_explained` | One operator and year: share of the error the temperature miss explains |
 | `fct_revision` | One change to a published value |
 | `agg_ba_daily` | One operator and local day, for Power BI |
 | `dim_ba`, `dim_date`, `dim_hour`, `dim_fuel` | One member; `dim_ba` has one row per operator status |
@@ -56,7 +57,8 @@ runs go to `analytics_dev`. Every pull request builds and tests all models on th
 
 Decisions: [history source](docs/decisions/001-history-source.md),
 [append-only raw data](docs/decisions/002-append-only-raw.md),
-[excluded operators](docs/decisions/003-excluded-operators.md).
+[excluded operators](docs/decisions/003-excluded-operators.md),
+[weather model](docs/decisions/004-weather-model.md).
 
 ## Known limits
 
