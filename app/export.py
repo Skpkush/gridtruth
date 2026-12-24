@@ -56,9 +56,13 @@ QUERIES = {
 }
 
 
-def export(schema, folder=FOLDER, check=False):
+def check_schema(schema):
     if not re.fullmatch(r"[a-z_]+(\.[a-z_]+)?", schema):
         raise ValueError(f"unexpected schema name: {schema}")
+
+
+def export(schema, folder=FOLDER, check=False):
+    check_schema(schema)
     from databricks import sql
 
     def run(item):

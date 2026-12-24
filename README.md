@@ -3,13 +3,23 @@
 How wrong are US power-grid demand forecasts, how much of each miss does the
 weather explain, and how often do the official numbers change after publication?
 
-**So far** (January 2022 to 23 December 2026):
+## The finding
 
-- Day-ahead forecasts missed by 4.0% of demand over the last 12 months.
-- For a typical operator, temperature surprises explain 1.8% of the error's variance.
-- Revisions have been tracked since 22 December 2026, too briefly to quote a rate.
+Published US forecasts missed demand by 3.3% in 2024 and 4.0% in 2026. **Two operators explain
+almost all of that rise.** Without Southwest Power Pool and California, the miss stayed at 3.2%.
 
-[Model documentation](https://skpkush.github.io/gridtruth/)
+![Published forecast miss by month, with and without the two operators](docs/images/national-miss.png)
+
+- **Southwest Power Pool:** its forecast jumped on 7 May 2025 while demand did not. That looks
+  like a change in what is reported.
+- **California:** its miss follows battery charging hour by hour. Without charging in demand,
+  the 2026 miss is 2.8% instead of 9.4%.
+- **Weather:** for a typical operator, a wrong temperature forecast explains 1.8% of the
+  error's variance.
+
+The causes are inferred from the data, not confirmed by the operators.
+
+[Case study](docs/case-study.md) · [Findings and queries](docs/findings.md) · [Model documentation](https://skpkush.github.io/gridtruth/)
 
 ## How collection works
 
