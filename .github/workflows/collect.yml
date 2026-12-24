@@ -1,8 +1,11 @@
 name: collect
-# Two loads a day: a short one before EIA's 7:00 a.m. next-day collection, to
-# catch first-published values, and a full one after it, to catch corrections.
+# Three short loads before EIA's 7:00 a.m. next-day collection, to catch first-published
+# values, and a full one after it, to catch corrections. GitHub can start a scheduled run
+# hours late, so three tries make it less likely that a day's first values are lost.
 on:
   schedule:
+    - cron: "47 3 * * *"
+    - cron: "47 6 * * *"
     - cron: "17 9 * * *"
     - cron: "17 17 * * *"
   workflow_dispatch:
@@ -20,7 +23,8 @@ jobs:
     timeout-minutes: 45
     env:
       GH_TOKEN: ${{ github.token }}
-      DAYS: ${{ inputs.days || (github.event.schedule == '17 9 * * *' && '3') || '35' }}
+      DAYS: ${{ inputs.days || (github.event.schedule == '17 17 * * *' && '35') || '3' }}
+      SCHEDULE: ${{ github.event.schedule }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -33,7 +37,7 @@ jobs:
         id: pull
         env:
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
-        run: python -m ingestion.run --days "$DAYS" --manifest "$RUNNER_TEMP/load.jsonl"
+        run: python -m ingestion.run --days "$DAYS" --schedule "$SCHEDULE" --manifest "$RUNNER_TEMP/load.jsonl"
       # The next two steps run even if one source failed, so the others are kept.
       - name: Archive Parquet files in this month's release
         id: archive
@@ -58,10 +62,11 @@ jobs:
           git commit -m "Record raw load"
           git push origin load-log
 
-  # Separate job, so a Databricks problem can never lose collected data.
+  # Separate job, so a Databricks problem can never lose collected data. The two earliest
+  # loads only save their files; the next run loads them.
   warehouse:
     needs: collect
-    if: ${{ !cancelled() && vars.LOAD_TO_DATABRICKS == 'true' }}
+    if: ${{ !cancelled() && vars.LOAD_TO_DATABRICKS == 'true' && github.event.schedule != '47 3 * * *' && github.event.schedule != '47 6 * * *' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:

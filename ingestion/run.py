@@ -39,11 +39,21 @@ def save(rows, name, loaded_at, out_dir):
     return path
 
 
+def minutes_late(schedule, started):
+    """Minutes since the latest time a daily "minute hour * * *" schedule was due."""
+    minute, hour = (int(part) for part in schedule.split()[:2])
+    due = started.replace(hour=hour, minute=minute, second=0, microsecond=0)
+    if due > started:
+        due -= timedelta(days=1)
+    return int((started - due).total_seconds() // 60)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--days", type=int, default=35, help="days of grid data to re-pull")
     parser.add_argument("--out", type=Path, default=Path("data/raw"))
     parser.add_argument("--manifest", type=Path, help="JSON Lines file to append this load to")
+    parser.add_argument("--schedule", help="cron line that started this run, to log how late it is")
     args = parser.parse_args(argv)
 
     api_key = os.environ.get("EIA_API_KEY")
@@ -61,6 +71,9 @@ def main(argv=None):
         "raw_weather": lambda: weather.fetch(weather_start, end),
     }
     entry = {"ingested_at": loaded_at.isoformat(), "days": args.days, "rows": {}, "failed": []}
+    if args.schedule:
+        entry["schedule"] = args.schedule
+        entry["minutes_late"] = minutes_late(args.schedule, loaded_at)
     for name, fetch in sources.items():
         try:
             rows = fetch()

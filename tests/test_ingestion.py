@@ -113,3 +113,12 @@ def test_a_load_is_never_overwritten(tmp_path):
     run.save([row(1)], "raw", START, tmp_path)
     with pytest.raises(FileExistsError):
         run.save([row(2)], "raw", START, tmp_path)
+
+
+@pytest.mark.parametrize("started, expected", [
+    (datetime(2026, 12, 24, 16, 34, 51, tzinfo=timezone.utc), 437),
+    (datetime(2026, 12, 24, 9, 17, tzinfo=timezone.utc), 0),
+    (datetime(2026, 12, 25, 1, 17, tzinfo=timezone.utc), 960),  # after midnight
+])
+def test_lateness_is_measured_from_the_last_due_time(started, expected):
+    assert run.minutes_late("17 9 * * *", started) == expected
