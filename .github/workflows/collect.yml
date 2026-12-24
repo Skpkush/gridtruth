@@ -91,6 +91,8 @@ jobs:
           DBT_ACCESS_TOKEN="$(python -m ingestion.databricks_auth)"
           echo "::add-mask::$DBT_ACCESS_TOKEN"
           export DBT_ACCESS_TOKEN
+          # dbt refuses to start if it sees a second way to sign in.
+          unset DATABRICKS_HOST DATABRICKS_CLIENT_ID DATABRICKS_CLIENT_SECRET
           cd dbt
           dbt deps
           dbt source freshness
