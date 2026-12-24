@@ -13,7 +13,7 @@ configs:
 
 The US Energy Information Administration (EIA) publishes hourly demand for each grid operator,
 then changes some of the values later. It does not publish the earlier ones. This dataset keeps
-every value we saw and when we saw it.
+every value we saw and when we saw it. It is updated weekly.
 
 **One row is** one distinct value published for one operator and hour.
 

@@ -1,0 +1,45 @@
+name: dataset
+# Publishes the revision history to Hugging Face once a week. Off until the variable
+# HF_DATASET (owner/name) and the secret HF_TOKEN (write access to that dataset only) exist.
+on:
+  schedule:
+    - cron: "47 20 * * 0"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dataset
+jobs:
+  publish:
+    if: ${{ vars.HF_DATASET != '' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dbt.txt huggingface_hub==2.8.0
+      - name: Build the dataset
+        env:
+          DATABRICKS_HOST: https://${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+          DBT_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DBT_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }}
+        run: |
+          DBT_ACCESS_TOKEN="$(python -m ingestion.databricks_auth)"
+          echo "::add-mask::$DBT_ACCESS_TOKEN"
+          export DBT_ACCESS_TOKEN
+          python -m dataset.build --schema analytics
+      # Each update is a commit on Hugging Face, so earlier versions stay available.
+      - name: Upload
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_DATASET: ${{ vars.HF_DATASET }}
+        run: |
+          hf upload "$HF_DATASET" dataset . --repo-type dataset \
+            --include README.md --include "data/*.parquet" \
+            --commit-message "Update to $(date -u +%Y-%m-%d)"
