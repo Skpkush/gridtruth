@@ -3,7 +3,13 @@
 How wrong are US power-grid demand forecasts, how much of each miss does the
 weather explain, and how often do the official numbers change after publication?
 
-**Status:** collecting raw data since 24 December 2026; loading history. No findings yet.
+**So far** (January 2022 to 23 December 2026):
+
+- Day-ahead forecasts missed by 4.0% of demand over the last 12 months.
+- For a typical operator, temperature surprises explain 1.8% of the error's variance.
+- Revisions have been tracked since 22 December 2026, too briefly to quote a rate.
+
+[Model documentation](https://skpkush.github.io/gridtruth/)
 
 ## How collection works
 
@@ -88,8 +94,8 @@ streamlit run app/streamlit_app.py
 ## Model documentation
 
 The scheduled job also builds the dbt docs site: every table, column, test and how they connect.
-It goes to GitHub Pages once Pages is set to deploy from GitHub Actions and the repository
-variable `PUBLISH_DOCS` is `true`.
+It is published at <https://skpkush.github.io/gridtruth/> while the repository variable
+`PUBLISH_DOCS` is `true`. A fork must also set GitHub Pages to deploy from GitHub Actions.
 
 ## Known limits
 
@@ -98,7 +104,7 @@ variable `PUBLISH_DOCS` is `true`.
 - MISO and LG&E (`LGEE`) report on UTC-5 all year, so they have no 23 or 25-hour days. EIA lists them as Eastern.
 - `temperature_2m` is the weather model's latest value, not a station reading.
 - Weather uses the GFS model because its history reaches back to January 2022.
-- Weather covers 80 cities. The city-to-operator map with population weights is not built yet.
+- Weather covers 110 cities, weighted by population for each operator. The choice of cities is our judgement.
 
 ## Set up
 
