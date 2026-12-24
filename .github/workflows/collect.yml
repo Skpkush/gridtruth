@@ -90,7 +90,8 @@ jobs:
             gh release download "$tag" --dir data/raw --pattern '*.parquet' --skip-existing
           done
           python -m ingestion.load data/raw
-      - name: Build and test dbt models
+      # Runs in this order so the web page and docs only ever show data that passed every test.
+      - name: Build and test dbt models, then export for the web page and docs
         run: |
           DBT_ACCESS_TOKEN="$(python -m ingestion.databricks_auth)"
           echo "::add-mask::$DBT_ACCESS_TOKEN"
@@ -101,3 +102,58 @@ jobs:
           dbt deps
           dbt source freshness
           dbt build
+          (cd .. && python -m app.export --schema analytics)
+          dbt docs generate --static
+          mkdir ../site && cp target/static_index.html ../site/index.html
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && hashFiles('app/data/*.parquet') != '' }}
+        with:
+          name: web-data
+          path: app/data/*.parquet
+          retention-days: 7
+      - uses: actions/upload-pages-artifact@v5
+        if: ${{ hashFiles('site/index.html') != '' }}
+        with:
+          path: site
+
+  # The web page downloads this branch as one zip, so it never mixes two exports. The branch
+  # keeps a single commit, because every version can be rebuilt from the raw files.
+  web-data:
+    needs: warehouse
+    if: ${{ !cancelled() && needs.warehouse.result == 'success' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: web-data
+          path: web-data
+      - name: Replace the web-data branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd web-data
+          git init -q -b web-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -q -m "Export web page data"
+          git push --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" web-data
+
+  # Off until GitHub Pages is turned on for the repository and PUBLISH_DOCS is set to true.
+  docs:
+    needs: warehouse
+    if: ${{ !cancelled() && needs.warehouse.result == 'success' && github.ref == 'refs/heads/main' && vars.PUBLISH_DOCS == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
