@@ -1,5 +1,5 @@
 -- Finding 2: a wrong temperature forecast explains little of the miss at a typical operator.
--- Run with: dbt show --select finding_2_weather_explains_little
+-- Run with: dbt show --target prod --select finding_2_weather_explains_little
 with operators as (
 
     select

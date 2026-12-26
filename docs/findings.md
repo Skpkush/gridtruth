@@ -1,7 +1,8 @@
 # Findings
 
 Data to 23 December 2026. Each finding comes from a saved query in `dbt/analyses/`. To run
-one, from `dbt/`: `dbt show --select <query name> --limit 10`.
+one, from `dbt/`: `dbt show --target prod --select <query name> --limit 10`.
+Without `--target prod` it reads the development tables, which can be out of date.
 
 "Miss" is the sum of absolute errors divided by the sum of demand, for ranked operators.
 
@@ -38,8 +39,9 @@ at 10.5%. Twelve operators score below zero, so the pattern did not carry over t
 
 ## 3. First-published demand does change
 
-This number is not ready to quote. Tracking began on 22 December 2026, and the rate moved from
-4.8% to 20.9% within a day as EIA's daily corrections arrived.
+This number is not ready to quote. Tracking began on 22 December 2026. By 25 December, 1,265 of
+4,664 tracked hours had changed (27.1%). The rate depends on how soon each hour was first
+collected, and recent hours can still change.
 
 **Query:** `finding_3_first_numbers_change`.
 

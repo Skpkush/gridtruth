@@ -28,8 +28,9 @@ load time. Files are never overwritten, so any past view can be rebuilt.
 
 | Load (UTC) | Grid data re-pulled | Why |
 |---|---|---|
-| 03:47, 06:47, 09:17 | Last 3 days | Before EIA's 7:00 a.m. next-day collection, to catch first-published demand |
-| 17:17 | Last 35 days | After it, to catch corrections |
+| 20:47, 03:47 | Last 3 days | To catch first-published demand before EIA's 7:00 a.m. Eastern next-day collection |
+| 09:17 | Last 3 days | To catch that day's corrections |
+| 17:17 | Last 35 days | To catch later corrections |
 
 | File | One row is | Source |
 |---|---|---|
@@ -38,8 +39,8 @@ load time. Files are never overwritten, so any past view can be rebuilt.
 | `raw_weather` | One city and hour: temperature, and the value predicted 24 hours earlier | Open-Meteo Previous Runs |
 
 - Files are attached to a monthly release (`raw-YYYY-MM`).
-- GitHub can start a scheduled run hours late: the first one was seven hours late. Three early
-  tries make it less likely that first-published values are missed. The first two only save files.
+- These are the scheduled times. GitHub started the first runs 4.7 to 7.5 hours late, so the
+  schedule allows for that. The first two only save files.
 - Each load, and how late it started, is logged on the [`load-log`](https://github.com/Skpkush/gridtruth/tree/load-log) branch.
 - If one source fails, the others are still saved and the run is marked failed.
 

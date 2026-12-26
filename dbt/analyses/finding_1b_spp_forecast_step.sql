@@ -1,6 +1,6 @@
 -- Finding 1, evidence: SPP's forecast stepped up on 7 May 2025 while demand did not.
 -- 3 May looks like a one-day trial of the same change, so it is left out of both sides.
--- Run with: dbt show --select finding_1b_spp_forecast_step
+-- Run with: dbt show --target prod --select finding_1b_spp_forecast_step
 select
     case when local_date < date '2025-05-07' then 'four weeks before' else 'four weeks from 7 May' end as period,
     round(avg(demand_mwh)) as average_demand_mwh,
