@@ -50,7 +50,7 @@ This was the most useful lesson of the project. When a miss always goes the same
 
 GitHub Actions collects the data several times a day and saves every load. Nothing is overwritten, because EIA changes numbers after publishing them and does not keep the old ones.
 
-The files go into Databricks, where dbt builds the tables and runs 162 checks. Every change to the code has to pass them before it is accepted. Power BI and a small web page show the results.
+The files go into Databricks, where dbt builds the tables and runs 162 checks. Every change to the code has to pass them before it is accepted. Power BI and [a small web page](https://gridtruth-dgvnkxa6eb7uynoafrti7m.streamlit.app/) show the results.
 
 The raw tables hold about 28 million hourly grid records. That includes repeats, since each load collects recent days again.
 
