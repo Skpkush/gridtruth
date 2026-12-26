@@ -79,18 +79,32 @@ def open_page(folder, monkeypatch):
 
 def test_page_leaves_unranked_operators_out_of_national_figures(files, monkeypatch):
     page = open_page(files, monkeypatch)
-    assert "missed by 10.0%" in page.title[0].value
-    assert [m.value for m in page.metric[:4]] == ["10.0%", "+10.0%", "2.0%", "25.0%"]
+    assert "missed demand by 10.0%" in page.title[0].value
+    assert [m.value for m in page.metric[:3]] == ["2.0%", "+10.0%", "25.0%"]
+
+
+def test_headline_leaves_out_the_two_operators_only_in_its_second_figure(files, monkeypatch):
+    """Two more operators, each missing by 54%, lift the average from 10% to 12%."""
+    for name in ("operators", "daily", "hour_of_day"):
+        rows = pd.read_parquet(files / f"{name}.parquet")
+        copies = [rows[rows["ba_code"] == "B00"].assign(ba_code=code) for code in ("SWPP", "CISO")]
+        for copy in copies:
+            if "error_mwh" in copy:
+                copy[["error_mwh", "absolute_error_mwh"]] = 54.0
+        pd.concat([rows, *copies]).to_parquet(files / f"{name}.parquet")
+    page = open_page(files, monkeypatch)
+    assert "by 12.0%. Without two operators, 10.0%." in page.title[0].value
+    assert "What happened at the two operators" in [h.value for h in page.header]
 
 
 def test_page_warns_about_an_unranked_operator_and_handles_no_weather_score(files, monkeypatch):
     page = open_page(files, monkeypatch)
     page.selectbox[0].set_value("BAD").run()
     assert not page.exception
-    assert page.warning and page.metric[4].value == "90.0%"
+    assert page.warning and page.metric[3].value == "90.0%"
     page.selectbox[0].set_value("B00").run()
     assert not page.exception and not page.warning
-    assert page.metric[6].value == "No data"
+    assert page.metric[5].value == "No data"
 
 
 def test_page_shows_a_message_when_files_are_missing(tmp_path, monkeypatch):
