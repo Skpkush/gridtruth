@@ -1,9 +1,16 @@
 [theme]
 base = "light"
-primaryColor = "#257de0"
-textColor = "#191919"
+primaryColor = "#00829b"
+textColor = "#12282e"
 backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f5f5f5"
+secondaryBackgroundColor = "#eef4f5"
+linkColor = "#006b80"
+borderColor = "#cfdcdf"
+baseRadius = "4px"
+font = "Barlow:https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap, sans-serif"
+headingFont = "Barlow:https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap, sans-serif"
+headingFontWeights = [600, 600, 600]
+headingFontSizes = ["3rem", "2rem", "1.35rem"]
 
 [browser]
 gatherUsageStats = false
