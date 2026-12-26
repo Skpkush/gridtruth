@@ -99,7 +99,7 @@ for column, (label, value, note) in zip(st.columns(4), [
     ("Average miss", percent(metrics.miss(year)), "Size of the error as a share of demand, last 12 months."),
     ("Lean", percent(metrics.lean(year), sign=True), "Above zero, demand beat the forecast. Near zero, highs and lows cancel out."),
     ("Explained by weather", percent(typical_weather), "Typical operator. Share of the error that a wrong temperature forecast accounts for."),
-    ("Later revised", percent(revision_rate), "Hours whose published demand changed afterwards. Tracking began on 22 December 2026."),
+    ("Later revised (early count)", percent(revision_rate), "Hours whose published demand changed afterwards. Tracking began on 22 December 2026, so this will move."),
 ], strict=True):
     column.metric(label, value, help=note)
 

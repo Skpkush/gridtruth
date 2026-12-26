@@ -19,7 +19,7 @@ almost all of that rise.** Without Southwest Power Pool and California, the miss
 
 The causes are inferred from the data, not confirmed by the operators.
 
-[Case study](docs/case-study.md) · [Findings and queries](docs/findings.md) · [Model documentation](https://skpkush.github.io/gridtruth/)
+**[Open the live page](https://gridtruth-dgvnkxa6eb7uynoafrti7m.streamlit.app/)** · [Case study](docs/case-study.md) · [Findings and queries](docs/findings.md) · [Model documentation](https://skpkush.github.io/gridtruth/)
 
 ## How collection works
 
@@ -89,7 +89,7 @@ Edit parameters, then refresh and sign in with OAuth. Rankings use only operator
 
 ## Web page
 
-`app/streamlit_app.py` shows the same figures for anyone with a browser. It never talks to
+[The live page](https://gridtruth-dgvnkxa6eb7uynoafrti7m.streamlit.app/) (`app/streamlit_app.py`) shows the same figures for anyone with a browser. It never talks to
 Databricks, so it works while the warehouse is paused. After every tested build, the
 scheduled job exports five small Parquet files to the `web-data` branch, and the page checks
 for new ones every hour. If a download fails, it keeps showing the last good one.
