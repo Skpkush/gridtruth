@@ -1,5 +1,5 @@
 -- Finding 1: the national miss rose from 2024 to 2026, but not without SPP and California.
--- Run with: dbt show --select finding_1_two_operators_drive_the_rise --limit 10
+-- Run with: dbt show --target prod --select finding_1_two_operators_drive_the_rise --limit 10
 select
     year(errors.local_date) as year,
     round(100 * sum(absolute_error_mwh) / sum(demand_mwh), 2) as miss_pct,

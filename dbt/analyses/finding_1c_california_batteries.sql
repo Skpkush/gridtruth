@@ -1,6 +1,6 @@
 -- Finding 1, evidence: California's miss follows battery charging. Its batteries sit in the
 -- fuel category "Other", which goes below zero when they charge.
--- Run with: dbt show --select finding_1c_california_batteries --limit 10
+-- Run with: dbt show --target prod --select finding_1c_california_batteries --limit 10
 with other_fuel as (
 
     select period_utc, greatest(-value_mwh, 0) as charging_mwh
