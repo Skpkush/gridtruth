@@ -17,6 +17,8 @@ table fct_revision
 		summarizeBy: none
 		sourceColumn: local_date
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column series
 		dataType: string
 		isHidden

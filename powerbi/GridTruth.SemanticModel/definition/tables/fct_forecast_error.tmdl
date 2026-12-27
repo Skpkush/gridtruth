@@ -17,6 +17,8 @@ table fct_forecast_error
 		summarizeBy: none
 		sourceColumn: local_date
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column local_hour
 		dataType: int64
 		isHidden
