@@ -2,12 +2,6 @@
 table Metrics
 	lineageTag: f3369190-3543-599c-bf06-b4fe69ebf197
 
-	/// Demand in hours with a usable forecast.
-	measure 'Demand TWh' = DIVIDE(SUM(fct_forecast_error[demand_mwh]), 1000000)
-		formatString: #,0.0
-		displayFolder: Error
-		lineageTag: 9bac9176-753f-5f0d-8aa6-08c8e0b72e2a
-
 	/// Sum of absolute error over sum of demand. Big hours count more, and small demand cannot blow it up.
 	measure WAPE = DIVIDE(SUM(fct_forecast_error[absolute_error_mwh]), SUM(fct_forecast_error[demand_mwh]))
 		formatString: 0.0%
@@ -162,6 +156,12 @@ table Metrics
 		formatString: #,0
 		displayFolder: Trust
 		lineageTag: df96495c-2cd2-52d8-b02f-f14c53055d82
+
+	/// Demand in hours with a usable forecast.
+	measure 'Demand TWh' = DIVIDE(SUM(fct_forecast_error[demand_mwh]), 1000000)
+		formatString: #,0.0
+		displayFolder: Error
+		lineageTag: 9bac9176-753f-5f0d-8aa6-08c8e0b72e2a
 
 	column Blank
 		dataType: string

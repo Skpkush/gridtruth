@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "overview_06_lineChart",
   "position": {
     "x": 24,
     "y": 176,
     "z": 6000,
-    "width": 650,
     "height": 470,
+    "width": 650,
     "tabOrder": 6000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "dim_date.Month start",
-              "nativeQueryRef": "Month start"
+              "nativeQueryRef": "Month start",
+              "active": true
             }
           ]
         },
