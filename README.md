@@ -26,9 +26,9 @@ If the page is asleep, press the button on it and wait about half a minute.
 ## Watch the demo
 
 This 72-second video follows the finding from the headline down to the raw rows for one day.
-It has no sound.
+It has no sound. You can also [download it at full size](docs/video/gridtruth-demo.mp4?raw=true).
 
-[![Watch the demo video: Southwest Power Pool's forecast jumps on 7 May 2025 while demand barely moves](docs/images/demo-video.png)](docs/video/gridtruth-demo.mp4)
+![Demo video: from the national miss, to Southwest Power Pool's forecast jump on 7 May 2025, to the raw rows](docs/video/gridtruth-demo.gif)
 
 ## How collection works
 
