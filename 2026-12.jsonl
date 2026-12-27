@@ -14,3 +14,4 @@
 {"ingested_at": "2026-12-26T10:39:47+00:00", "days": 3, "rows": {"raw_eia_region": 13212, "raw_eia_fuel": 21215, "raw_weather": 15840}, "failed": [], "schedule": "47 3 * * *", "minutes_late": 412}
 {"ingested_at": "2026-12-26T15:44:08+00:00", "days": 3, "rows": {"raw_eia_region": 15432, "raw_eia_fuel": 30270, "raw_weather": 15840}, "failed": [], "schedule": "17 9 * * *", "minutes_late": 387}
 {"ingested_at": "2026-12-26T20:52:39+00:00", "days": 35, "rows": {"raw_eia_region": 173428, "raw_eia_fuel": 392963, "raw_weather": 26400}, "failed": [], "schedule": "17 17 * * *", "minutes_late": 215}
+{"ingested_at": "2026-12-27T00:06:10+00:00", "days": 3, "rows": {"raw_eia_region": 14163, "raw_eia_fuel": 25959, "raw_weather": 15840}, "failed": [], "schedule": "47 20 * * *", "minutes_late": 199}
