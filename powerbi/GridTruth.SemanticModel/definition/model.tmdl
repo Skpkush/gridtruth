@@ -3,10 +3,15 @@ model Model
 	defaultPowerBIDataSourceVersion: powerBI_V3
 	discourageImplicitMeasures
 	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_ProTooling = ["DevMode"]
+
+annotation PBI_QueryOrder = ["Metrics","dim_ba","dim_date","dim_hour","agg_ba_daily","fct_forecast_error","fct_revision","Databricks_Host","Databricks_HTTP_Path","Databricks_Schema"]
 
 ref table Metrics
 ref table dim_ba

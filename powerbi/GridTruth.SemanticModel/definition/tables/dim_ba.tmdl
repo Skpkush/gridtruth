@@ -48,7 +48,8 @@ table dim_ba
 				    Workspace = Catalog{[Name = "workspace", Kind = "Database"]}[Data],
 				    Tables = Workspace{[Name = Databricks_Schema, Kind = "Schema"]}[Data],
 				    Source = Tables{[Name = "dim_ba", Kind = "Table"]}[Data],
-				    Columns = Table.SelectColumns(Source, {"ba_key", "ba_code", "ba_name", "region_name", "ranking_group", "status"})
+				    Columns = Table.SelectColumns(Source, {"ba_key", "ba_code", "ba_name", "region_name", "ranking_group", "status"}),
+				    Labels = Table.TransformColumns(Columns, {{"ranking_group", each if _ = "not_comparable" then "EIA exclusion" else if _ = "check_first" then "Reporting differs" else _, type text}})
 				in
-				    Columns
+				    Labels
 

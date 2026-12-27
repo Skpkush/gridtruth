@@ -24,6 +24,8 @@ table agg_ba_daily
 		summarizeBy: none
 		sourceColumn: local_date
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column hours_compared
 		dataType: int64
 		isHidden

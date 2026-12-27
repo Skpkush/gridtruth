@@ -42,7 +42,7 @@
               },
               "queryRef": "dim_ba.Ranking group",
               "nativeQueryRef": "Ranking group",
-              "displayName": "Group"
+              "displayName": "Reason"
             },
             {
               "field": {
@@ -188,7 +188,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'EIA rules out not_comparable. check_first looks like a reporting difference.'"
+                  "Value": "'EIA exclusion: EIA advises against comparing. Reporting differs: the two series look mismatched.'"
                 }
               }
             },

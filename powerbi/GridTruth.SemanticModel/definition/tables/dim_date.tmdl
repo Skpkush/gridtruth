@@ -11,6 +11,8 @@ table dim_date
 		summarizeBy: none
 		sourceColumn: date_day
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column Year
 		dataType: int64
 		formatString: 0
@@ -39,6 +41,8 @@ table dim_date
 		lineageTag: 1be8f87b-d269-5e45-97a4-5a536de121a6
 		summarizeBy: none
 		sourceColumn: month_start
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	column Season
 		dataType: string

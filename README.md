@@ -90,11 +90,18 @@ Decisions: [history source](docs/decisions/001-history-source.md),
 
 ## Power BI report
 
+![Overview page: a 4.0% miss over 12 months, the monthly trend, the worst five operators and the ones left out](docs/images/powerbi-overview.png)
+
+![BA scorecard page filtered to Southwest Power Pool in 2026: a 9.7% miss, with the forecast too high in every month](docs/images/powerbi-scorecard.png)
+
+The other two pages show [what the weather explains](docs/images/powerbi-weather.png) and
+[how often published numbers change](docs/images/powerbi-data-trust.png). Images taken on 27 December 2026.
+
 `powerbi/GridTruth.pbip` holds the report as text: seven tables, 20 measures and four pages
 (Overview, BA scorecard, Why it missed, Data trust). To open it with your own data, set
 `Databricks_Host`, `Databricks_HTTP_Path` and `Databricks_Schema` under Transform data >
 Edit parameters, then refresh and sign in with OAuth. Rankings use only operators whose
-`dim_ba.ranking_group` is `ranked`.
+`Ranking group` is `ranked`.
 
 ## Web page
 
