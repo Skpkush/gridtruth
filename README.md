@@ -21,6 +21,15 @@ The causes are inferred from the data, not confirmed by the operators.
 
 **[Open the live page](https://gridtruth-dgvnkxa6eb7uynoafrti7m.streamlit.app/)** · [Case study](docs/case-study.md) · [Findings and queries](docs/findings.md) · [Model documentation](https://skpkush.github.io/gridtruth/)
 
+If the page is asleep, press the button on it and wait about half a minute.
+
+## Watch the demo
+
+This 72-second video follows the finding from the headline down to the raw rows for one day.
+It has no sound. You can also [download it at full size](docs/video/gridtruth-demo.mp4?raw=true).
+
+![Demo video: from the national miss, to Southwest Power Pool's forecast jump on 7 May 2025, to the raw rows](docs/video/gridtruth-demo.gif)
+
 ## How collection works
 
 GitHub Actions pulls each source four times a day and saves it as Parquet with its
