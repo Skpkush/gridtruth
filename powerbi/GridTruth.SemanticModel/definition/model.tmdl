@@ -4,7 +4,9 @@ model Model
 	discourageImplicitMeasures
 	sourceQueryCulture: en-US
 
-	annotation __PBI_TimeIntelligenceEnabled = 0
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
 
 ref table Metrics
 ref table dim_ba
@@ -13,4 +15,6 @@ ref table dim_hour
 ref table agg_ba_daily
 ref table fct_forecast_error
 ref table fct_revision
+
+ref cultureInfo en-US
 
