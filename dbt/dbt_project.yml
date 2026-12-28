@@ -18,3 +18,5 @@ seeds:
       +column_types: {activated_on: date, retired_on: date}
     seed_eia_daily_demand:
       +column_types: {local_date: date, demand_mwh: double}
+    seed_reporting_fault:
+      +column_types: {first_hour_utc: timestamp, last_hour_utc: timestamp, shift_hours: int, is_applied: boolean}

@@ -30,6 +30,20 @@ errors as (
     from {{ ref('fct_forecast_error') }}
     group by ba_code, local_date
 
+),
+
+corrected as (
+
+    select
+        ba_code,
+        local_date,
+        cast(count(*) as int) as hours_corrected,
+        sum(demand_mwh) as corrected_demand_mwh,
+        sum(error_mwh) as corrected_error_mwh,
+        sum(absolute_error_mwh) as corrected_absolute_error_mwh
+    from {{ ref('fct_forecast_error_corrected') }}
+    group by ba_code, local_date
+
 )
 
 select
@@ -53,7 +67,12 @@ select
     errors.peak_demand_mwh,
     errors.peak_hour_error_mwh,
     demand.hours_tracked,
-    demand.hours_revised
+    demand.hours_revised,
+    coalesce(corrected.hours_corrected, 0) as hours_corrected,
+    corrected.corrected_demand_mwh,
+    corrected.corrected_error_mwh,
+    corrected.corrected_absolute_error_mwh
 from demand
 inner join {{ ref('dim_ba') }} as ba on demand.ba_key = ba.ba_key
 left join errors on demand.ba_code = errors.ba_code and demand.local_date = errors.local_date
+left join corrected on demand.ba_code = corrected.ba_code and demand.local_date = corrected.local_date

@@ -1,0 +1,8 @@
+ba_code,series,fix,first_hour_utc,last_hour_utc,shift_hours,evidence,is_applied,note
+CISO,demand,shift,2022-06-14 08:00:00,2022-06-15 07:00:00,-1,operator_data,true,Demand was published one hour late from June 2022 to 2 December 2025.
+CISO,demand,shift,2022-06-16 08:00:00,2025-12-02 23:00:00,-1,operator_data,true,Demand was published one hour late from June 2022 to 2 December 2025.
+CISO,other_fuel,shift,2023-10-31 22:00:00,2025-12-02 23:00:00,-1,operator_data,true,Battery output was published one hour late from 31 October 2023 to 2 December 2025.
+CISO,demand,remove_charging,2022-01-01 00:00:00,,,operator_data,true,Demand includes battery charging and the day-ahead forecast does not.
+SWPP,forecast,leave_out,2025-05-07 06:00:00,,,other_audit,true,The published forecast jumped about 12% on 7 May 2025 and stopped matching the operator's own.
+PJM,forecast,shift,2022-01-01 00:00:00,,1,pattern,false,The forecast looks published one hour early in every year since 2022.
+AECI,forecast,shift,2026-09-01 06:00:00,,-1,pattern,false,The forecast looks published one hour late since 1 September 2026.

@@ -13,7 +13,8 @@ PAGE = str(Path(__file__).parent.parent / "app" / "streamlit_app.py")
 def daily(rows):
     columns = ["ba_code", "local_date", "hours_compared", "demand_mwh", "error_mwh", "absolute_error_mwh", "hours_tracked", "hours_revised"]
     frame = pd.DataFrame(rows, columns=columns)
-    return frame.assign(local_date=pd.to_datetime(frame["local_date"]))
+    sums = ["demand_mwh", "error_mwh", "absolute_error_mwh"]
+    return frame.assign(local_date=pd.to_datetime(frame["local_date"]), **{f"corrected_{c}": frame[c] for c in sums})
 
 
 def test_miss_weights_by_demand_instead_of_averaging_ratios():
@@ -63,6 +64,9 @@ def files(tmp_path):
     pd.DataFrame([(c, 2026, h, 100.0, 10.0, 10.0) for c in codes for h in range(24)],
                  columns=["ba_code", "year", "local_hour", "demand_mwh", "error_mwh", "absolute_error_mwh"]
                  ).to_parquet(tmp_path / "hour_of_day.parquet")
+    pd.read_parquet(tmp_path / "hour_of_day.parquet").head(0).to_parquet(tmp_path / "corrected_hour_of_day.parquet")
+    pd.DataFrame(columns=["ba_code", "series", "fix", "evidence", "is_applied", "first_hour_utc", "last_hour_utc", "note"]
+                 ).to_parquet(tmp_path / "faults.parquet")
     pd.DataFrame([(c, t, 100.0, 90.0) for c in codes for t in pd.date_range("2026-01-31", periods=48, freq="h", tz="UTC")],
                  columns=["ba_code", "period_utc", "demand_mwh", "forecast_mwh"]).to_parquet(tmp_path / "recent.parquet")
     pd.DataFrame([(c, 100, 0.02) for c in codes if c != "B00"], columns=["ba_code", "hours_scored", "explained_share"]
@@ -83,18 +87,45 @@ def test_page_leaves_unranked_operators_out_of_national_figures(files, monkeypat
     assert [m.value for m in page.metric[:3]] == ["2.0%", "+10.0%", "25.0%"]
 
 
-def test_headline_leaves_out_the_two_operators_only_in_its_second_figure(files, monkeypatch):
-    """Two more operators, each missing by 54%, lift the average from 10% to 12%."""
+def add_faults(files):
+    """Two more operators, each published as missing by 54%. California's is corrected to 10%. SPP has no fair comparison left."""
+    daily_sums = ["corrected_demand_mwh", "corrected_error_mwh", "corrected_absolute_error_mwh"]
     for name in ("operators", "daily", "hour_of_day"):
         rows = pd.read_parquet(files / f"{name}.parquet")
         copies = [rows[rows["ba_code"] == "B00"].assign(ba_code=code) for code in ("SWPP", "CISO")]
         for copy in copies:
             if "error_mwh" in copy:
                 copy[["error_mwh", "absolute_error_mwh"]] = 54.0
+        if name == "daily":
+            copies[0][daily_sums] = float("nan")
         pd.concat([rows, *copies]).to_parquet(files / f"{name}.parquet")
+    hours = pd.read_parquet(files / "hour_of_day.parquet")
+    hours[hours["ba_code"] == "B00"].assign(ba_code="CISO").to_parquet(files / "corrected_hour_of_day.parquet")
+    pd.DataFrame([
+        ("CISO", "demand", "shift", "operator_data", True, None, None, "Demand is late."),
+        ("SWPP", "forecast", "leave_out", "other_audit", True, None, None, "The forecast jumped."),
+        ("B01", "forecast", "shift", "pattern", False, None, None, "Looks early."),
+    ], columns=["ba_code", "series", "fix", "evidence", "is_applied", "first_hour_utc", "last_hour_utc", "note"]
+    ).to_parquet(files / "faults.parquet")
+
+
+def test_headline_compares_published_and_corrected_figures(files, monkeypatch):
+    add_faults(files)
     page = open_page(files, monkeypatch)
-    assert "by 12.0%. Without two operators, 10.0%." in page.title[0].value
-    assert "What happened at the two operators" in [h.value for h in page.header]
+    assert "by 12.0%. Fix the reporting faults and it is 10.0%." in page.title[0].value
+    assert "What is wrong in the published numbers" in [h.value for h in page.header]
+
+
+@pytest.mark.parametrize(("code", "expected"), [
+    ("CISO", "the 12-month miss is 10.0%"), ("SWPP", "No fair comparison is left"), ("B01", "nothing is corrected"),
+])
+def test_page_explains_a_known_fault_for_the_chosen_operator(files, monkeypatch, code, expected):
+    add_faults(files)
+    page = open_page(files, monkeypatch)
+    assert not page.info
+    page.selectbox[0].set_value(code).run()
+    assert not page.exception
+    assert expected in page.info[0].value
 
 
 def test_page_warns_about_an_unranked_operator_and_handles_no_weather_score(files, monkeypatch):

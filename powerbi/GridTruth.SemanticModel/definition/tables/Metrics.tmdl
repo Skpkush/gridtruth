@@ -8,6 +8,21 @@ table Metrics
 		displayFolder: Error
 		lineageTag: d567f45f-ba02-5146-9ba4-a47496bb3126
 
+	/// WAPE with known reporting faults put right: California corrected, Southwest Power Pool left out from 7 May 2025.
+	measure 'WAPE corrected' = DIVIDE(SUM(agg_ba_daily[corrected_absolute_error_mwh]), SUM(agg_ba_daily[corrected_demand_mwh]))
+		formatString: 0.0%
+		displayFolder: Error
+		lineageTag: 8fd01862-8ad6-58b4-bfad-c9c0a5d9131c
+
+	/// Corrected WAPE over the 12 months to the latest complete day.
+	measure 'WAPE corrected last 12 months' =
+			VAR LatestDay = [Latest day]
+			RETURN
+				CALCULATE([WAPE corrected], REMOVEFILTERS(dim_date), dim_date[Date] > EDATE(LatestDay, -12), dim_date[Date] <= LatestDay)
+		formatString: 0.0%
+		displayFolder: Latest
+		lineageTag: 53942ffc-a12b-5826-ab0c-cbdd249ff7e5
+
 	/// Sum of error over sum of demand. Positive means demand came in above the forecast.
 	measure Bias = DIVIDE(SUM(fct_forecast_error[error_mwh]), SUM(fct_forecast_error[demand_mwh]))
 		formatString: +0.0%;-0.0%;0.0%
@@ -86,7 +101,7 @@ table Metrics
 		lineageTag: 8aab368d-d015-507d-a158-ec3acf897e91
 
 	/// Sentence for the first page.
-	measure Headline = "Day-ahead demand forecasts missed by " & FORMAT([WAPE last 12 months], "0.0%") & " over the last 12 months"
+	measure Headline = "Forecasts missed demand by " & FORMAT([WAPE last 12 months], "0.0%") & " as published, " & FORMAT([WAPE corrected last 12 months], "0.0%") & " with faults put right"
 		displayFolder: Latest
 		lineageTag: 7d7d2df8-d3f5-59eb-9939-fc54c3d1480f
 

@@ -5,19 +5,24 @@ weather explain, and how often do the official numbers change after publication?
 
 ## The finding
 
-Published US forecasts missed demand by 3.3% in 2024 and 4.0% in 2026. **Two operators explain
-almost all of that rise.** Without Southwest Power Pool and California, the miss stayed at 3.2%.
+The published US forecast miss rose from 3.3% of demand in 2024 to 4.0% in 2026. **Forecasting
+barely changed. The published numbers got worse.** With known reporting faults put right, the miss goes
+from 3.1% to 3.2%.
 
-![Published forecast miss by month, with and without the two operators](docs/images/national-miss.png)
+![Published forecast miss by month, as published and with known reporting faults put right](docs/images/national-miss.png)
 
-- **Southwest Power Pool:** its forecast jumped on 7 May 2025 while demand did not. That looks
-  like a change in what is reported.
-- **California:** its miss follows battery charging hour by hour. Without charging in demand,
-  the 2026 miss is 2.8% instead of 9.4%.
-- **Weather:** for a typical operator, a wrong temperature forecast explains 1.8% of the
-  error's variance.
+| Fault | Status |
+|---|---|
+| **California** counts battery charging in demand but not in the forecast, and its demand was published an hour late until 2 December 2025. Its 2026 miss is 2.8%, not 9.4% | Confirmed against the operator's own data |
+| **Southwest Power Pool's** forecast jumped about 12% on 7 May 2025 while demand did not | Step found here. Compared with the operator's own forecast by [grid-forecast-audit](https://github.com/jinnn11/grid-forecast-audit) |
+| **PJM's** forecast looks an hour early in every year. Moved by an hour, its miss falls from 3.5% to 2.5% in 2026 | Likely, not confirmed, not corrected |
+| **Associated Electric's** forecast looks an hour late since 1 September 2026 | Likely, not confirmed, not corrected |
 
-The causes are inferred from the data, not confirmed by the operators.
+A wrong temperature forecast explains little: 1.8% of the error's variance at a typical operator.
+
+grid-forecast-audit published the California and Southwest Power Pool faults first. This project
+checked California again from the source, corrected one of its dates, and added a monthly check that
+looks for hour shifts at every operator. [Evidence for each fault](docs/decisions/005-reporting-faults.md).
 
 **[Open the live page](https://gridtruth-dgvnkxa6eb7uynoafrti7m.streamlit.app/)** · [Case study](docs/case-study.md) · [Findings and queries](docs/findings.md) · [Model documentation](https://skpkush.github.io/gridtruth/)
 
@@ -25,7 +30,8 @@ If the page is asleep, press the button on it and wait about half a minute.
 
 ## Watch the demo
 
-This 72-second video follows the finding from the headline down to the raw rows for one day.
+This 72-second video follows one fault from the headline down to the raw rows for one day. It was
+recorded before the faults were corrected, so its headline leaves the two operators out instead.
 It has no sound. You can also [download it at full size](docs/video/gridtruth-demo.mp4?raw=true).
 
 ![Demo video: from the national miss, to Southwest Power Pool's forecast jump on 7 May 2025, to the raw rows](docs/video/gridtruth-demo.gif)
@@ -74,6 +80,8 @@ dbt builds these on top:
 | `int_demand_versions` | One distinct value per operator, hour and series, with when it was first seen and replaced |
 | `fct_demand_hourly` | One operator and hour, latest values, with bad values labelled |
 | `fct_forecast_error` | One operator and hour where demand and forecast are both usable, split into weather and unexplained |
+| `fct_forecast_error_corrected` | The same, with the confirmed faults in `seed_reporting_fault` put right |
+| `agg_timing_check` | One operator and month: whether the forecast lines up with demand or sits an hour early or late |
 | `agg_weather_explained` | One operator and year: share of the error the temperature miss explains |
 | `fct_revision` | One change to a published value |
 | `agg_ba_daily` | One operator and local day, for Power BI |
@@ -86,18 +94,19 @@ runs go to `analytics_dev`. Every pull request builds and tests all models on th
 Decisions: [history source](docs/decisions/001-history-source.md),
 [append-only raw data](docs/decisions/002-append-only-raw.md),
 [excluded operators](docs/decisions/003-excluded-operators.md),
-[weather model](docs/decisions/004-weather-model.md).
+[weather model](docs/decisions/004-weather-model.md),
+[reporting faults](docs/decisions/005-reporting-faults.md).
 
 ## Power BI report
 
-![Overview page: a 4.0% miss over 12 months, the monthly trend, the worst five operators and the ones left out](docs/images/powerbi-overview.png)
+![Overview page: a 4.0% published miss over 12 months and 3.2% with faults put right, the monthly trend of both, the worst five operators and the ones left out](docs/images/powerbi-overview.png)
 
 ![BA scorecard page filtered to Southwest Power Pool in 2026: a 9.7% miss, with the forecast too high in every month](docs/images/powerbi-scorecard.png)
 
 The other two pages show [what the weather explains](docs/images/powerbi-weather.png) and
-[how often published numbers change](docs/images/powerbi-data-trust.png). Images taken on 27 December 2026.
+[how often published numbers change](docs/images/powerbi-data-trust.png). Overview image taken on 28 December 2026, the others a day earlier.
 
-`powerbi/GridTruth.pbip` holds the report as text: seven tables, 20 measures and four pages
+`powerbi/GridTruth.pbip` holds the report as text: seven tables, 22 measures and four pages
 (Overview, BA scorecard, Why it missed, Data trust). To open it with your own data, set
 `Databricks_Host`, `Databricks_HTTP_Path` and `Databricks_Schema` under Transform data >
 Edit parameters, then refresh and sign in with OAuth. Rankings use only operators whose
@@ -107,7 +116,7 @@ Edit parameters, then refresh and sign in with OAuth. Rankings use only operator
 
 [The live page](https://gridtruth-dgvnkxa6eb7uynoafrti7m.streamlit.app/) (`app/streamlit_app.py`) shows the same figures for anyone with a browser. It never talks to
 Databricks, so it works while the warehouse is paused. After every tested build, the
-scheduled job exports five small Parquet files to the `web-data` branch, and the page checks
+scheduled job exports seven small Parquet files to the `web-data` branch, and the page checks
 for new ones every hour. If a download fails, it keeps showing the last good one.
 
 To run it on published data: `pip install -r app/requirements.txt`, then

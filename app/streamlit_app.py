@@ -15,7 +15,6 @@ from app import metrics, source  # noqa: E402
 # A local export wins. Online there is none, so the page downloads the published files.
 LOCAL = Path(os.environ.get("GRIDTRUTH_DATA", Path(__file__).parent / "data"))
 REPO = "https://github.com/Skpkush/gridtruth"
-TWO = ["SWPP", "CISO"]
 
 # Amber is what happened, teal is the forecast or the comparison, and slate is a size with no direction.
 AMBER, TEAL, SLATE, INK, MUTED, GRID = "#d9730d", "#00829b", "#45707c", "#12282e", "#566b71", "#dfe8ea"
@@ -129,6 +128,19 @@ def lean_bars(rows, x, tooltip):
     )
 
 
+def two_lines(rows, first, second, colors, names, digits):
+    """Two series by local hour. Drawn as lines because the shape across the day is the point."""
+    x = hours()
+    base = alt.Chart(rows).encode(x=x, tooltip=[
+        alt.Tooltip("local_hour:O", title="Hour"), alt.Tooltip(f"{first}:Q", title=names[0], format=digits),
+        alt.Tooltip(f"{second}:Q", title=names[1], format=digits)])
+    layers = [base.mark_line(color=color, strokeWidth=2.5, point=alt.OverlayMarkDef(size=45, color=color)).encode(
+        y=alt.Y(f"{field}:Q", scale=alt.Scale(zero=False), axis=alt.Axis(
+            tickCount=5, labelExpr=f"datum.value == 0 ? '0%' : format(datum.value, '{digits}')")))
+        for field, color in ((first, colors[0]), (second, colors[1]))]
+    show(alt.layer(*layers), 260)
+
+
 def hours(field="local_hour"):
     return alt.X(f"{field}:O", axis=alt.Axis(labelAngle=0, values=list(range(0, 24, 6)), labelExpr="datum.value + ':00'", grid=False))
 
@@ -150,8 +162,10 @@ ranked = metrics.ranked_codes(operators)
 day = metrics.latest_day(daily)
 shown = daily[daily["local_date"] <= day]
 ranked_daily = shown[shown["ba_code"].isin(ranked)]
-others_daily = ranked_daily[~ranked_daily["ba_code"].isin(TWO)]
+fixed_daily = metrics.corrected(ranked_daily)
 year = metrics.last_12_months(ranked_daily, day)
+fixed_year = metrics.last_12_months(fixed_daily, day)
+faults = data["faults"]
 weather = data["weather"].merge(operators, on="ba_code")
 typical_weather = weather.loc[weather["ba_code"].isin(ranked), "explained_share"].median()
 revised = metrics.revisions(daily)
@@ -160,22 +174,23 @@ day_name = f"{day.day} {day:%B %Y}"
 
 with st.container(key="opening"):
     st.title(
-        f"US grid forecasts missed demand by {percent(metrics.miss(year))}. "
-        f"Without two operators, {percent(metrics.miss(metrics.last_12_months(others_daily, day)))}.",
+        f"Published US grid forecasts missed demand by {percent(metrics.miss(year))}. "
+        f"Fix the reporting faults and it is {percent(metrics.miss(fixed_year))}.",
         anchor=False,
     )
     st.markdown(
-        "Every day, grid operators predict how much electricity people will use tomorrow. The published miss has grown since 2024, "
-        "and the shaded gap shows how much of it comes from Southwest Power Pool and California."
+        "Every day, grid operators predict how much electricity people will use tomorrow. The published miss has grown since 2024. "
+        "The shaded gap is the part that comes from faults in the published numbers. Without them, the miss has barely moved."
     )
-    keys((DEEP_AMBER, "All ranked operators"), (DEEP_TEAL, "Without the two"), text="#fff")
+    keys((DEEP_AMBER, "As published"), (DEEP_TEAL, "Known faults put right"), text="#fff")
     months = metrics.miss_by_month(ranked_daily)[["month", "miss"]].merge(
-        metrics.miss_by_month(others_daily)[["month", "miss"]], on="month", suffixes=("_all", "_others"))
-    gap(months, "month", "miss_all", "miss_others", (DEEP_AMBER, DEEP_TEAL), ("All ranked operators", "Without the two"), ".1%",
+        metrics.miss_by_month(fixed_daily)[["month", "miss"]], on="month", suffixes=("_all", "_fixed"))
+    gap(months, "month", "miss_all", "miss_fixed", (DEEP_AMBER, DEEP_TEAL), ("As published", "Faults put right"), ".1%",
         "Month", "%b %Y", 340, years(), note=("2025-05-01", ["Southwest Power Pool's", "forecast jumps, May 2025"]),
         text=DEEP_TEXT, grid=DEEP_GRID)
     st.caption(
-        f"Size of the error as a share of demand, by month. The scale does not start at zero. The headline covers the 12 months to {day_name}."
+        "Size of the error as a share of demand, by month. The scale does not start at zero. California is corrected. Southwest Power Pool "
+        f"is left out from 7 May 2025, because no fair comparison is left. The headline covers the 12 months to {day_name}."
     )
 
 for column, (label, value, note) in zip(st.columns(3, gap="large"), [
@@ -189,24 +204,46 @@ for column, (label, value, note) in zip(st.columns(3, gap="large"), [
 
 spp = metrics.miss_by_month(ranked_daily[ranked_daily["ba_code"] == "SWPP"])
 latest_year = by_hour["year"].max()
-california = metrics.miss_by(by_hour[(by_hour["ba_code"] == "CISO") & (by_hour["year"] == latest_year)], "local_hour")
+
+
+def one_day(rows, code):
+    return metrics.miss_by(rows[(rows["ba_code"] == code) & (rows["year"] == latest_year)], "local_hour")
+
+
+california = one_day(by_hour, "CISO").merge(
+    one_day(data["corrected_hour_of_day"], "CISO"), on="local_hour", suffixes=("_published", "_fixed"))
+pjm = by_hour[(by_hour["ba_code"] == "PJM") & (by_hour["year"] == latest_year)]
+pjm = pjm.assign(demand=pjm["demand_mwh"] / pjm["demand_mwh"].sum() * 24,
+                 forecast=(pjm["demand_mwh"] - pjm["error_mwh"]) / (pjm["demand_mwh"] - pjm["error_mwh"]).sum() * 24)
 if len(spp) and len(california):
     with st.container(key="evidence"):
-        st.header("What happened at the two operators", anchor=False)
-        st.markdown("Neither pattern looks like ordinary bad forecasting. Both look like a difference in what is being counted, "
-                    f"though the operators have not confirmed it. [Read the case study]({REPO}/blob/main/docs/case-study.md)")
-        keys((AMBER, "Demand was higher than forecast"), (TEAL, "Forecast was higher than demand"))
+        st.header("What is wrong in the published numbers", anchor=False)
+        st.markdown("The chart above corrects California and leaves out Southwest Power Pool, because both were checked against the operator's own data. "
+                    f"[Read the case study]({REPO}/blob/main/docs/case-study.md)")
         left, right = st.columns(2, gap="large")
         with left:
-            st.subheader("Southwest Power Pool's forecast jumped overnight", anchor=False)
-            st.markdown("On 7 May 2025 the forecast rose about 12% while demand barely moved. It has mostly stayed too high since.")
-            lean_bars(spp, alt.X("yearmonth(month):T", axis=years()), alt.Tooltip("month:T", title="Month", format="%b %Y"))
-            st.caption("Demand against forecast, by month.")
+            st.subheader("California counts battery charging on one side only", anchor=False)
+            st.markdown("Its demand includes batteries charging around midday. Its forecast does not. "
+                        "Demand was also published an hour late from June 2022 to December 2025.")
+            keys((AMBER, "As published"), (TEAL, "Corrected"))
+            two_lines(california, "lean_published", "lean_fixed", (AMBER, TEAL), ("As published", "Corrected"), "+.0%")
+            st.caption(f"Demand above the forecast, by local hour, {latest_year}. Checked against the California operator's own load and battery data.")
         with right:
-            st.subheader("California misses when its batteries charge", anchor=False)
-            st.markdown("Batteries charge around midday. That charging appears to count as demand but not in the forecast.")
-            lean_bars(california, hours(), alt.Tooltip("local_hour:O", title="Hour"))
-            st.caption(f"Demand against forecast, by local hour, {latest_year}.")
+            st.subheader("Southwest Power Pool's forecast jumped overnight", anchor=False)
+            st.markdown("On 7 May 2025 the published forecast rose about 12% while demand barely moved. "
+                        "It stopped matching the operator's own forecast that day.")
+            keys((AMBER, "Demand was higher"), (TEAL, "Forecast was higher"))
+            lean_bars(spp, alt.X("yearmonth(month):T", axis=years()), alt.Tooltip("month:T", title="Month", format="%b %Y"))
+            st.caption("Demand against forecast, by month. The comparison with the operator's own forecast is by "
+                       "[grid-forecast-audit](https://github.com/jinnn11/grid-forecast-audit), for 2025.")
+        if len(pjm):
+            st.subheader("PJM's forecast looks stamped an hour early", anchor=False)
+            st.markdown("PJM is the largest US operator. Its published forecast rises and falls about an hour before demand does, "
+                        "in every year since 2022. Move it one hour and the miss drops by about a third. The operator has not confirmed this, "
+                        "so it is not corrected here. Associated Electric Cooperative shows the opposite, a forecast an hour late, since 1 September 2026.")
+            keys((AMBER, "Demand"), (TEAL, "Forecast"))
+            two_lines(pjm, "demand", "forecast", (AMBER, TEAL), ("Demand", "Forecast"), ".0%")
+            st.caption(f"Average day, {latest_year}, local time. 100% is the average hour of each series.")
 
 with st.container(key="lookup"):
     st.header("Look up an operator", anchor=False)
@@ -221,9 +258,18 @@ with st.container(key="lookup"):
         st.warning("This operator's error looks like a reporting difference rather than a poor forecast, so it is not ranked.")
 
     own = shown[shown["ba_code"] == code]
+    known = faults[faults["ba_code"] == code]
+    if len(known):
+        fixed = metrics.miss(metrics.last_12_months(metrics.corrected(own), day))
+        end = (f"With this put right, the 12-month miss is {percent(fixed)}." if known["is_applied"].any() and fixed is not None
+               else "No fair comparison is left, so this operator is not in the corrected national figure." if known["is_applied"].any()
+               else "This is not confirmed, so nothing is corrected.")
+        st.info("Known fault in the published numbers. " + " ".join(known["note"].drop_duplicates()) + " " + end)
+
     own_year = metrics.last_12_months(own, day)
     own_weather = weather.loc[weather["ba_code"] == code, "explained_share"]
     own_revised = revised.loc[revised["ba_code"] == code, "rate"]
+    st.caption("These figures and charts use the numbers as published.")
     figures = st.container(key="figures")
     for column, (label, value) in zip(figures.columns(4), [
         ("Average miss, 12 months", percent(metrics.miss(own_year))),
@@ -282,13 +328,16 @@ with st.container(key="compare"):
             revised[["ba_code", "rate"]], on="ba_code", how="left").sort_values("miss", ascending=False)
         table["ranking_group"] = table["ranking_group"].map(
             {"ranked": "Yes", "check_first": "No, needs checking", "not_comparable": "No, not comparable"})
-        shares = ["miss", "lean", "explained_share", "rate"]
+        fixed = metrics.miss_by(metrics.last_12_months(metrics.corrected(daily), day), "ba_code")
+        table = table.merge(fixed[["ba_code", "miss"]].rename(columns={"miss": "fixed"}), on="ba_code", how="left")
+        shares = ["miss", "fixed", "lean", "explained_share", "rate"]
         table[shares] = table[shares] * 100
         st.dataframe(
-            table[["ba_name", "miss", "lean", "explained_share", "rate", "ranking_group", "region_name", "ba_code"]],
+            table[["ba_name", "miss", "fixed", "lean", "explained_share", "rate", "ranking_group", "region_name", "ba_code"]],
             hide_index=True, width="stretch", height=460,
             column_config={"ba_name": "Operator", "ba_code": "Code", "region_name": "Region", "ranking_group": "Ranked?",
                            "miss": st.column_config.NumberColumn("Average miss, 12 months", format="%.1f%%"),
+                           "fixed": st.column_config.NumberColumn("Miss with faults put right", format="%.1f%%"),
                            "lean": st.column_config.NumberColumn("Lean, 12 months", format="%.1f%%"),
                            "explained_share": st.column_config.NumberColumn("Explained by weather", format="%.1f%%"),
                            "rate": st.column_config.NumberColumn("Later revised", format="%.1f%%")},
@@ -299,6 +348,8 @@ with st.expander("How this is measured"):
         "- **Error** is actual demand minus the forecast made the day before.\n"
         "- **Average miss** adds up the size of every hourly error and divides by total demand, so large operators count for more.\n"
         "- **Ranked operators** are those whose forecast and demand are not known to cover different things. National figures use only these.\n"
+        "- **Known faults put right** moves California's late hours back and takes battery charging out of its demand, and leaves "
+        f"Southwest Power Pool out from 7 May 2025. [Each fault and its evidence]({REPO}/blob/main/docs/decisions/005-reporting-faults.md).\n"
         "- **Explained by weather** compares the error with how far the temperature forecast was off. Below zero means the pattern "
         "from earlier years did not carry over. The share is of the error's variance.\n"
         "- **Later revised** counts hours first captured within 48 hours whose demand changed afterwards. Changes after 35 days are not seen."

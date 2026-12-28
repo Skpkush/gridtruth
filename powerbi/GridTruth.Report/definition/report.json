@@ -29,6 +29,5 @@
     "defaultDrillFilterOtherVisuals": true,
     "allowChangeFilterTypes": true,
     "useEnhancedTooltips": false
-  },
-  "linguisticSchemaSyncVersion": 2
+  }
 }

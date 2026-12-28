@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pandas as pd
 
-FILES = ("operators", "daily", "hour_of_day", "recent", "weather")
+FILES = ("operators", "daily", "hour_of_day", "corrected_hour_of_day", "recent", "weather", "faults")
 # A day counts as complete once this many operators have nearly all their hours.
 COMPLETE_OPERATORS = 40
 COMPLETE_HOURS = 23
@@ -41,6 +41,12 @@ def latest_day(daily):
 
 def last_12_months(daily, day):
     return daily[(daily["local_date"] > day - pd.DateOffset(months=12)) & (daily["local_date"] <= day)]
+
+
+def corrected(daily):
+    """The daily rows with known reporting faults put right, under the same column names."""
+    sums = ["demand_mwh", "error_mwh", "absolute_error_mwh"]
+    return daily.drop(columns=sums).rename(columns={f"corrected_{name}": name for name in sums})
 
 
 def miss(rows):

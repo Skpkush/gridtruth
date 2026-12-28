@@ -46,7 +46,23 @@
                 }
               },
               "queryRef": "Metrics.WAPE",
-              "nativeQueryRef": "WAPE"
+              "nativeQueryRef": "WAPE",
+              "displayName": "As published"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "WAPE corrected"
+                }
+              },
+              "queryRef": "Metrics.WAPE corrected",
+              "nativeQueryRef": "WAPE corrected",
+              "displayName": "Known faults put right"
             }
           ]
         }
@@ -129,17 +145,24 @@
       "dataPoint": [
         {
           "properties": {
-            "defaultColor": {
+            "fill": {
               "solid": {
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#257de0'"
+                      "Value": "'#f47230'"
                     }
                   }
                 }
               }
-            },
+            }
+          },
+          "selector": {
+            "metadata": "Metrics.WAPE"
+          }
+        },
+        {
+          "properties": {
             "fill": {
               "solid": {
                 "color": {
@@ -151,6 +174,9 @@
                 }
               }
             }
+          },
+          "selector": {
+            "metadata": "Metrics.WAPE corrected"
           }
         }
       ],
@@ -184,7 +210,39 @@
             "show": {
               "expr": {
                 "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Top'"
+                }
+              }
+            },
+            "showTitle": {
+              "expr": {
+                "Literal": {
                   "Value": "false"
+                }
+              }
+            },
+            "labelColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#191919'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
                 }
               }
             }
@@ -232,7 +290,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'How big is the miss? Forecast error by month'"
+                  "Value": "'The published miss rose. With known faults put right, it barely moved'"
                 }
               }
             },
