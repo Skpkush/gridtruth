@@ -54,3 +54,30 @@ seeds:
           - not_null
           - dbt_utils.accepted_range:
               arguments: {min_value: 1}
+  - name: seed_reporting_fault
+    description: >
+      Known faults in the published numbers, with the fix and the evidence. operator_data means we
+      compared EIA's numbers with the operator's own. other_audit means the grid-forecast-audit
+      project did. pattern means only our timing check says so, and the fix is not applied.
+    columns:
+      - name: ba_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('seed_balancing_authority'), field: ba_code}
+      - name: series
+        data_tests:
+          - accepted_values:
+              arguments: {values: [demand, forecast, other_fuel]}
+      - name: fix
+        data_tests:
+          - accepted_values:
+              arguments: {values: [shift, remove_charging, leave_out]}
+      - name: evidence
+        data_tests:
+          - accepted_values:
+              arguments: {values: [operator_data, other_audit, pattern]}
+      - name: first_hour_utc
+        data_tests: [not_null]
+      - name: is_applied
+        data_tests: [not_null]

@@ -91,12 +91,15 @@ unit_tests:
         rows:
           - {ba_code: PJM, local_date: "2026-11-01", demand_mwh: 100, error_mwh: 20, absolute_error_mwh: 20}
           - {ba_code: PJM, local_date: "2026-11-01", demand_mwh: 300, error_mwh: -40, absolute_error_mwh: 40}
+      - input: ref('fct_forecast_error_corrected')
+        rows:
+          - {ba_code: PJM, local_date: "2026-11-01", demand_mwh: 100, error_mwh: 5, absolute_error_mwh: 5}
       - input: ref('dim_ba')
         rows:
           - {ba_key: k, clock_zone: America/New_York}
     expect:
       rows:
-        - {hours_in_day: 25, hours_with_demand: 2, hours_with_bad_demand: 1, demand_mwh: 400, wape: 0.15, bias: -0.05, peak_hour_error_mwh: -40, hours_tracked: 2, hours_revised: 1}
+        - {hours_corrected: 1, corrected_demand_mwh: 100, corrected_absolute_error_mwh: 5, hours_in_day: 25, hours_with_demand: 2, hours_with_bad_demand: 1, demand_mwh: 400, wape: 0.15, bias: -0.05, peak_hour_error_mwh: -40, hours_tracked: 2, hours_revised: 1}
 
   - name: weather_slopes_come_from_earlier_years_only
     description: 2024 errors are exactly 100 MWh per degree of cooling miss. 2025 is a wild 900. The 2025 fit must still say 100.
@@ -130,3 +133,43 @@ unit_tests:
     expect:
       rows:
         - {ba_code: PJM, season: summer, test_year: 2025, training_hours: 300, cooling_mwh_per_c: 100, heating_mwh_per_c: 0}
+
+  - name: known_faults_are_put_right_and_unconfirmed_ones_are_left_alone
+    description: >
+      California demand is published an hour late until 07:00 and counts charging. SPP leaves the
+      comparison from 06:00. PJM has a fault that is only a pattern, so nothing changes.
+    model: fct_forecast_error_corrected
+    given:
+      - input: ref('seed_reporting_fault')
+        rows:
+          - {ba_code: CISO, series: demand, fix: shift, first_hour_utc: "2025-01-01 06:00:00", last_hour_utc: "2025-01-01 07:00:00", shift_hours: -1, is_applied: true}
+          - {ba_code: CISO, series: demand, fix: remove_charging, first_hour_utc: "2022-01-01 00:00:00", last_hour_utc: null, shift_hours: null, is_applied: true}
+          - {ba_code: SWPP, series: forecast, fix: leave_out, first_hour_utc: "2025-01-01 06:00:00", last_hour_utc: null, shift_hours: null, is_applied: true}
+          - {ba_code: PJM, series: forecast, fix: shift, first_hour_utc: "2022-01-01 00:00:00", last_hour_utc: null, shift_hours: 1, is_applied: false}
+      - input: ref('fct_demand_hourly')
+        rows:
+          - {ba_code: CISO, period_utc: "2025-01-01 05:00:00", demand_mwh: 100, forecast_mwh: 90, demand_quality: ok, forecast_quality: ok}
+          - {ba_code: CISO, period_utc: "2025-01-01 06:00:00", demand_mwh: 101, forecast_mwh: 95, demand_quality: ok, forecast_quality: ok}
+          - {ba_code: CISO, period_utc: "2025-01-01 07:00:00", demand_mwh: 130, forecast_mwh: 99, demand_quality: ok, forecast_quality: ok}
+          - {ba_code: CISO, period_utc: "2025-01-01 08:00:00", demand_mwh: 140, forecast_mwh: 120, demand_quality: ok, forecast_quality: ok}
+          - {ba_code: SWPP, period_utc: "2025-01-01 05:00:00", demand_mwh: 50, forecast_mwh: 49, demand_quality: ok, forecast_quality: ok}
+          - {ba_code: SWPP, period_utc: "2025-01-01 06:00:00", demand_mwh: 50, forecast_mwh: 60, demand_quality: ok, forecast_quality: ok}
+          - {ba_code: PJM, period_utc: "2025-01-01 06:00:00", demand_mwh: 10, forecast_mwh: 12, demand_quality: ok, forecast_quality: ok}
+      - input: ref('stg_eia__fuel')
+        rows:
+          - {ba_code: CISO, period_utc: "2025-01-01 05:00:00", fuel_code: OTH, value_mwh: 8, ingested_at: "2025-01-02 00:00:00"}
+          - {ba_code: CISO, period_utc: "2025-01-01 06:00:00", fuel_code: OTH, value_mwh: -30, ingested_at: "2025-01-02 00:00:00"}
+          - {ba_code: CISO, period_utc: "2025-01-01 08:00:00", fuel_code: OTH, value_mwh: -20, ingested_at: "2025-01-02 00:00:00"}
+      - input: ref('dim_ba')
+        rows:
+          - {ba_key: c, ba_code: CISO, clock_zone: America/Los_Angeles, valid_from: "1900-01-01", valid_to: null}
+          - {ba_key: s, ba_code: SWPP, clock_zone: America/Chicago, valid_from: "1900-01-01", valid_to: null}
+          - {ba_key: p, ba_code: PJM, clock_zone: America/New_York, valid_from: "1900-01-01", valid_to: null}
+    expect:
+      rows:
+        # The late 06:00 value belongs to 05:00 and replaces the one published there.
+        - {ba_code: CISO, period_utc: "2025-01-01 05:00:00", demand_mwh: 101, forecast_mwh: 90, error_mwh: 11, is_hour_moved: true}
+        - {ba_code: CISO, period_utc: "2025-01-01 06:00:00", demand_mwh: 100, forecast_mwh: 95, error_mwh: 5, is_hour_moved: true}
+        - {ba_code: CISO, period_utc: "2025-01-01 08:00:00", demand_mwh: 120, forecast_mwh: 120, error_mwh: 0, is_hour_moved: false}
+        - {ba_code: SWPP, period_utc: "2025-01-01 05:00:00", demand_mwh: 50, forecast_mwh: 49, error_mwh: 1, is_hour_moved: false}
+        - {ba_code: PJM, period_utc: "2025-01-01 06:00:00", demand_mwh: 10, forecast_mwh: 12, error_mwh: -2, is_hour_moved: false}

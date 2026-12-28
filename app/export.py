@@ -28,9 +28,26 @@ QUERIES = {
             cast(compared_demand_mwh as double) as demand_mwh,
             cast(error_mwh as double) as error_mwh,
             cast(absolute_error_mwh as double) as absolute_error_mwh,
-            hours_tracked, hours_revised
+            hours_tracked, hours_revised,
+            cast(corrected_demand_mwh as double) as corrected_demand_mwh,
+            cast(corrected_error_mwh as double) as corrected_error_mwh,
+            cast(corrected_absolute_error_mwh as double) as corrected_absolute_error_mwh
         from {schema}.agg_ba_daily
         order by ba_code, local_date""",
+    # The same hours with known reporting faults put right, only for operators where one was.
+    "corrected_hour_of_day": """
+        select ba_code, cast(year(local_date) as int) as year, cast(local_hour as int) as local_hour,
+            cast(sum(demand_mwh) as double) as demand_mwh,
+            cast(sum(error_mwh) as double) as error_mwh,
+            cast(sum(absolute_error_mwh) as double) as absolute_error_mwh
+        from {schema}.fct_forecast_error_corrected
+        where ba_code in (select ba_code from {schema}.seed_reporting_fault where is_applied)
+        group by all
+        order by ba_code, year, local_hour""",
+    "faults": """
+        select ba_code, series, fix, evidence, is_applied, first_hour_utc, last_hour_utc, note
+        from {schema}.seed_reporting_fault
+        order by ba_code, first_hour_utc""",
     "hour_of_day": """
         select ba_code, cast(year(local_date) as int) as year, cast(local_hour as int) as local_hour,
             cast(sum(demand_mwh) as double) as demand_mwh,

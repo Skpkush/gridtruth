@@ -12,6 +12,8 @@ data comes from. They are rebuilt after each scheduled load that passes all test
 | Table | One row is |
 |---|---|
 | [fct_forecast_error](#!/model/model.gridtruth.fct_forecast_error) | One operator and hour: demand, forecast, and the miss split into weather and unexplained |
+| [fct_forecast_error_corrected](#!/model/model.gridtruth.fct_forecast_error_corrected) | The same hour with confirmed reporting faults put right |
+| [agg_timing_check](#!/model/model.gridtruth.agg_timing_check) | One operator and month: whether the forecast sits an hour early or late |
 | [fct_revision](#!/model/model.gridtruth.fct_revision) | One change to a number after it was first captured |
 | [agg_ba_daily](#!/model/model.gridtruth.agg_ba_daily) | One operator and local day |
 | [agg_weather_explained](#!/model/model.gridtruth.agg_weather_explained) | One operator and year: share of the miss that temperature explains |

@@ -64,6 +64,20 @@ table agg_ba_daily
 		summarizeBy: none
 		sourceColumn: hours_revised
 
+	column corrected_demand_mwh
+		dataType: double
+		isHidden
+		lineageTag: 4ce41f30-3d9c-5d1c-a093-cb7cbd53606a
+		summarizeBy: none
+		sourceColumn: corrected_demand_mwh
+
+	column corrected_absolute_error_mwh
+		dataType: double
+		isHidden
+		lineageTag: 86b58f76-88ea-577f-863c-e826e5df85ce
+		summarizeBy: none
+		sourceColumn: corrected_absolute_error_mwh
+
 	partition agg_ba_daily = m
 		mode: import
 		source =
@@ -72,7 +86,7 @@ table agg_ba_daily
 				    Workspace = Catalog{[Name = "workspace", Kind = "Database"]}[Data],
 				    Tables = Workspace{[Name = Databricks_Schema, Kind = "Schema"]}[Data],
 				    Source = Tables{[Name = "agg_ba_daily", Kind = "Table"]}[Data],
-				    Columns = Table.SelectColumns(Source, {"ba_key", "ba_code", "local_date", "hours_compared", "peak_demand_mwh", "peak_hour_error_mwh", "hours_tracked", "hours_revised"})
+				    Columns = Table.SelectColumns(Source, {"ba_key", "ba_code", "local_date", "hours_compared", "peak_demand_mwh", "peak_hour_error_mwh", "hours_tracked", "hours_revised", "corrected_demand_mwh", "corrected_absolute_error_mwh"})
 				in
 				    Columns
 

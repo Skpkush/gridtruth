@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Error is actual demand minus the day-ahead forecast. Source: US Energy Information Administration, Form EIA-930.",
+                    "value": "Error is actual demand minus the day-ahead forecast. Faults put right: California's battery charging and late hours. Southwest Power Pool is left out from 7 May 2025. Everything else on this page is as published. Source: US Energy Information Administration, Form EIA-930.",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#666666",

@@ -436,3 +436,105 @@ models:
         data_type: int
         description: "Tracked hours whose demand changed later."
         data_tests: [not_null]
+      - name: hours_corrected
+        data_type: int
+        description: "Hours compared after known reporting faults are put right. Zero where no fair comparison is left."
+        data_tests: [not_null]
+      - name: corrected_demand_mwh
+        data_type: double
+        description: "Demand in those hours. The divisor for corrected miss and lean."
+      - name: corrected_error_mwh
+        data_type: double
+        description: "Sum of errors in those hours."
+      - name: corrected_absolute_error_mwh
+        data_type: double
+        description: "Sum of absolute errors in those hours."
+  - name: fct_forecast_error_corrected
+    description: "fct_forecast_error with the known reporting faults put right. See seed_reporting_fault for each fix and its evidence."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [ba_code, period_utc]
+    columns:
+      - name: ba_code
+        data_type: string
+        description: "EIA code."
+        data_tests: [not_null]
+      - name: period_utc
+        data_type: timestamp
+        description: "End of the hour, UTC, after moving hours that were published late."
+        data_tests: [not_null]
+      - name: ba_key
+        data_type: string
+        description: "Operator status on that day."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_ba'), field: ba_key}
+      - name: local_date
+        data_type: date
+        description: "Local day."
+        data_tests: [not_null]
+      - name: local_hour
+        data_type: int
+        description: "Local hour start."
+        data_tests: [not_null]
+      - name: demand_mwh
+        data_type: double
+        description: "Actual demand, without battery charging for California."
+        data_tests: [not_null]
+      - name: forecast_mwh
+        data_type: double
+        description: "Day-ahead forecast."
+        data_tests: [not_null]
+      - name: error_mwh
+        data_type: double
+        description: "Actual minus forecast. Positive is an under-forecast."
+        data_tests: [not_null]
+      - name: absolute_error_mwh
+        data_type: double
+        description: "Size of the error."
+        data_tests: [not_null]
+      - name: is_hour_moved
+        data_type: boolean
+        description: "True when demand or the forecast was moved to its real hour."
+        data_tests: [not_null]
+      - name: is_charging_removed
+        data_type: boolean
+        description: "True when battery charging was taken out of demand."
+        data_tests: [not_null]
+  - name: agg_timing_check
+    description: "One operator and month: whether the forecast lines up with demand or sits an hour early or late."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [ba_code, month_start]
+    columns:
+      - name: ba_code
+        data_type: string
+        description: "EIA code."
+        data_tests: [not_null]
+      - name: month_start
+        data_type: date
+        description: "First day of the month."
+        data_tests: [not_null]
+      - name: hours_compared
+        data_type: int
+        description: "Hours compared."
+        data_tests: [not_null]
+      - name: match_as_published
+        data_type: double
+        description: "Correlation of hour-to-hour changes in demand and forecast, as published."
+      - name: match_if_forecast_early
+        data_type: double
+        description: "The same if the forecast is moved one hour later."
+      - name: match_if_forecast_late
+        data_type: double
+        description: "The same if the forecast is moved one hour earlier."
+      - name: timing
+        data_type: string
+        description: "forecast_early or forecast_late when the moved match is at least 0.7 and at least 0.1 better."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [aligned_or_unclear, forecast_early, forecast_late, too_few_hours]}

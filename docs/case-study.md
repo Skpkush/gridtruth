@@ -1,34 +1,51 @@
-# The US grid forecast error is rising, but two operators explain almost all of it
+# US grid forecasts are not getting worse. The published numbers are
 
 Every day, US grid operators predict how much electricity people will use tomorrow. The predictions and the actual demand are both public. I wanted to know which operator misses most, and whether the weather is to blame.
 
 The simple answer looked clear. In 2024 the published forecasts missed by 3.3% of demand. In 2026 they missed by 4.0%. Forecasting seemed to be getting worse.
 
-It mostly isn't. Take out two operators, Southwest Power Pool (SPP) and California, and the miss has stayed at 3.2% for three years.
+It isn't. Some of the published numbers do not measure what they seem to. Put the known faults right, and the miss goes from 3.1% to 3.2%.
 
-![Published forecast miss by month, with and without SPP and California](images/national-miss.png)
+![Published forecast miss by month, as published and with known reporting faults put right](images/national-miss.png)
 
-## SPP: the forecast changed overnight
+## California: two faults at once
 
-SPP runs the grid across a large part of the central US. Until May 2025 its misses went both ways, which is what you expect from a forecast.
+California's published miss grew from 3.6% in 2022 to 9.4% in 2026, and it sits in the middle of the day. That is when its batteries charge.
 
-On 7 May 2025 that changed. In the hour ending 20:00 UTC, demand was 31,301 MWh, almost the same as the day before. The forecast for that hour went from 30,889 to 35,123 MWh.
+I downloaded the operator's own hourly load, day-ahead forecast and battery output, and compared them with the numbers published by the Energy Information Administration (EIA).
 
-It has stayed high since. In the four weeks before, the forecast was too high in 45% of hours. In the four weeks after, it was too high in 88%.
+The forecast matched exactly in all 8,075 hours I sampled. The demand did not. From June 2022 to 2 December 2025 it was one hour late.
 
-People did not start using electricity differently that morning, and a forecasting team does not get this much worse overnight. The likely explanation is that SPP began reporting a different forecast. I found no public notice that confirms it.
-
-## California: the batteries
-
-California's miss grew more slowly, from 3.6% in 2022 to 9.4% in 2026, and it sits in the middle of the day.
-
-That is when its batteries charge. The Energy Information Administration (EIA) allows an operator that cannot separate battery charging to report it inside demand. If the forecast leaves charging out, the two numbers stop measuring the same thing.
-
-I tested this with the fuel data. California's batteries appear under "Other", which goes below zero when they charge. In 2026 the hourly miss and the hourly charging move almost together, with a correlation of 0.96.
+The second fault is about counting. The demand includes batteries charging, and the forecast leaves them out. In 2026 the hourly miss and the hourly charging move almost together, with a correlation of 0.96.
 
 ![California's average miss and battery charging by hour of day in 2026](images/california-batteries.png)
 
-Subtract the charging from demand and California's miss falls from 9.4% to 2.8%. On that basis it would rank in the better third of operators.
+With both put right, California's miss stays between 2.2% and 2.8% in every year. It is one of the better forecasts in the country.
+
+## SPP: the forecast changed overnight
+
+Southwest Power Pool (SPP) runs the grid across a large part of the central US. Until May 2025 its misses were small.
+
+On 7 May 2025 that changed, in the first hour of the day. The published forecast rose by about 12% while demand stayed level. In the four weeks before, the forecast was too high in 45% of hours. In the four weeks after, it was too high in 88%.
+
+A forecasting team does not get this much worse overnight. Another project, [grid-forecast-audit](https://github.com/jinnn11/grid-forecast-audit), compared the published numbers with SPP's own forecast for 2025. They matched closely until 6 May and stopped matching on 7 May. SPP's own forecast did not get worse.
+
+I could not reach SPP's server to repeat that check. So I leave SPP out of the corrected figure from that day, instead of guessing a fix.
+
+## Two more that look wrong
+
+Once I knew an hour could slip, I wrote a check that looks for it at every operator, every month. It found California without being told. It also found two others.
+
+- **PJM**, the largest US operator. Its forecast rises and falls about an hour before demand does, in every year since 2022. PJM publishes the hours of its five highest summer peaks, and demand agrees with 24 of those 25. So the demand looks right and the forecast looks an hour early. Moved by an hour, the 2026 miss falls from 3.5% to 2.5%.
+- **Associated Electric**, in the central US. Its forecast has looked an hour late since 1 September 2026. Moved back, its miss falls from 3.5% to 1.2%.
+
+Neither operator has confirmed this, so I have not corrected them. The check now runs with every update and warns when a new one appears.
+
+## Who found it first
+
+grid-forecast-audit published the California and SPP faults in November 2026. I had reached a weaker version of the same finding separately, and called the causes likely. Their work showed me how to test them.
+
+Checking for myself was still useful. That project moved California's battery figures back by an hour for the whole late period, and said it had checked this directly only for 2025. The operator's data shows they were on time until 31 October 2023. The later date brings California's corrected 2023 miss down from 2.5% to 2.3%.
 
 ## Is the weather to blame?
 
@@ -42,7 +59,7 @@ This does not mean weather is unimportant. I used one global weather model, and 
 
 ## So who misses most?
 
-I would not name a worst operator from the published numbers alone. Florida Municipal Power Pool has the largest miss of the last 12 months, at 18.4%. It had been near 4% for years, then sat near 29% from February to July 2026, always in one direction, and was back near 4% by September. That also looks like reporting.
+I would not name a worst operator from the published numbers alone. Florida Municipal Power Pool has the largest miss of the last 12 months, at 18.4%. It had been near 4% for years, then sat near 29% from February to July 2026, always in one direction, and was back near 4% by September. That also looks like reporting, though I have not checked it.
 
 This was the most useful lesson of the project. When a miss always goes the same way, check what is being counted before you judge the forecast.
 
@@ -50,7 +67,7 @@ This was the most useful lesson of the project. When a miss always goes the same
 
 GitHub Actions collects the data several times a day and saves every load. Nothing is overwritten, because EIA changes numbers after publishing them and does not keep the old ones.
 
-The files go into Databricks, where dbt builds the tables and runs 162 checks. Every change to the code has to pass them before it is accepted. Power BI and [a small web page](https://gridtruth-dgvnkxa6eb7uynoafrti7m.streamlit.app/) show the results.
+The files go into Databricks, where dbt builds the tables and runs 170 checks. Every change to the code has to pass them before it is accepted. Power BI and [a small web page](https://gridtruth-dgvnkxa6eb7uynoafrti7m.streamlit.app/) show the results.
 
 The raw tables hold about 28 million hourly grid records. That includes repeats, since each load collects recent days again.
 
@@ -58,7 +75,7 @@ I also track how often a published number changes later. That record began on 22
 
 ## What I would check next
 
-I would ask SPP what changed on 7 May 2025, and ask California whether its published forecast includes battery charging. Both are short questions, and the answers would show whether my explanation is right.
+I would ask PJM and Associated Electric which hour their forecasts are stamped with, and ask SPP what changed on 7 May 2025. All three are short questions.
 
 Every finding here can be reproduced from [one saved query each](findings.md).
 
