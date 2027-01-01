@@ -1,1 +1,2 @@
 {"ingested_at": "2027-01-01T01:41:06+00:00", "days": 3, "rows": {"raw_eia_region": 13975, "raw_eia_fuel": 25573, "raw_weather": 15840}, "failed": [], "schedule": "47 20 * * *", "minutes_late": 294}
+{"ingested_at": "2027-01-01T11:53:05+00:00", "days": 3, "rows": {"raw_eia_region": 13499, "raw_eia_fuel": 20778, "raw_weather": 15840}, "failed": [], "schedule": "47 3 * * *", "minutes_late": 486}
