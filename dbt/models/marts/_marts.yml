@@ -538,3 +538,81 @@ models:
           - not_null
           - accepted_values:
               arguments: {values: [aligned_or_unclear, forecast_early, forecast_late, too_few_hours]}
+  - name: fct_india_daily
+    description: "One row per day Grid-India reported: its own day-ahead forecast error, and the energy supplied."
+    columns:
+      - name: local_date
+        data_type: date
+        description: "Day in India."
+        data_tests: [unique, not_null]
+      - name: demand_label
+        data_type: string
+        description: "What the report called demand that day. The wording changed from peak demand to demand met."
+      - name: demand_error_share
+        data_type: double
+        description: "Day-ahead error for demand, as Grid-India calculates it: the average size of the error through the day. No plus or minus sign."
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 0, max_value: 0.25}
+      - name: energy_error_share
+        data_type: double
+        description: "Day-ahead error for the day's total energy. No plus or minus sign."
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 0, max_value: 0.25}
+      - name: report_versions
+        data_type: int
+        description: "Different answers reported for the day. Above 1 means the published error changed."
+        data_tests: [not_null]
+      - name: energy_met_mwh
+        data_type: double
+        description: "Energy supplied. Leaves out power cuts."
+      - name: energy_shortage_mwh
+        data_type: double
+        description: "Energy Grid-India says was wanted but not supplied."
+      - name: max_demand_met_mw
+        data_type: double
+        description: "Highest demand met in the day."
+  - name: agg_country_daily
+    description: "One row per country and day: how far the day-ahead forecast of the day's energy was off, for India and the US."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [country_code, local_date]
+    columns:
+      - name: country_code
+        data_type: string
+        description: "IN or US."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [IN, US]}
+      - name: local_date
+        data_type: date
+        description: "Local day. For the US, each operator's own day."
+        data_tests: [not_null]
+      - name: energy_mwh
+        data_type: double
+        description: "Energy for the day. US: ranked operators, in hours with both demand and forecast."
+      - name: energy_error_share
+        data_type: double
+        description: "Size of the day-ahead error as a share of the day's energy, as published."
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 0, max_value: 0.25}
+      - name: corrected_error_share
+        data_type: double
+        description: "The same with known reporting faults put right. US only."
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 0, max_value: 0.25}
+      - name: shortage_share
+        data_type: double
+        description: "Energy not supplied, as a share of energy wanted. India only."
+      - name: holiday_name
+        data_type: string
+        description: "National holiday that day, from seed_holiday."
+      - name: is_complete
+        data_type: boolean
+        description: "False when large US operators are missing that day, or India published no error."
+        data_tests: [not_null]

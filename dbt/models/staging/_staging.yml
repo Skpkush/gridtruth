@@ -54,6 +54,45 @@ models:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns: [location_id, observed_at_utc, ingested_at]
+  - name: stg_india__forecast_error
+    description: Typed forecast errors from Grid-India, as shares. Every load is kept, with reports that could not be read.
+    columns:
+      - name: file_path
+        data_tests: [not_null]
+      - name: demand_label
+        description: The report says "Peak demand" in older files and "Demand Met" in newer ones.
+        data_tests:
+          - accepted_values:
+              arguments: {values: [peak demand, demand met]}
+      - name: energy_error_share
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 0, max_value: 0.25}
+      - name: demand_error_share
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 0, max_value: 0.25}
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [file_path, ingested_at]
+  - name: stg_india__power_supply
+    description: Typed daily supply figures from Grid-India. Every load is kept, with reports that could not be read.
+    columns:
+      - name: file_path
+        data_tests: [not_null]
+      - name: energy_met_mwh
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 2000000, max_value: 8000000}
+      - name: max_demand_met_mw
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 100000, max_value: 350000}
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [file_path, ingested_at]
 
 unit_tests:
   - name: local_day_follows_each_operators_clock

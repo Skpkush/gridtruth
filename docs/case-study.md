@@ -57,6 +57,20 @@ For a typical operator, a wrong temperature forecast explains 1.8% of the variat
 
 This does not mean weather is unimportant. I used one global weather model, and I did not test humidity, wind or cloud.
 
+## How does India compare?
+
+India's grid operator, Grid-India, has published its own day-ahead error since October 2023. It gives one figure for the whole country each day. I read all 1,130 reports and compared the same 1,121 days in both countries.
+
+At first the US looks far better. Its national total misses the day's electricity by 0.7% on average, and India's by 1.9%.
+
+That comparison flatters the US. Its total adds up dozens of operators, and when one guesses too high while another guesses too low, the misses cancel. So I measured the three largest US operators one at a time. They miss by 1.6% to 2.4%, and India sits in the middle.
+
+![Average daily miss: US total 0.7%, ERCOT 1.6%, PJM 1.9%, India 1.9%, MISO 2.4%](images/india-us.png)
+
+Neither country has improved over the last two years. Both do worse on national holidays.
+
+There is one thing I cannot check. India publishes its error but not the forecast behind it, so it is marking its own work.
+
 ## So who misses most?
 
 I would not name a worst operator from the published numbers alone. Florida Municipal Power Pool has the largest miss of the last 12 months, at 18.4%. It had been near 4% for years, then sat near 29% from February to July 2026, always in one direction, and was back near 4% by September. That also looks like reporting, though I have not checked it.
@@ -67,7 +81,7 @@ This was the most useful lesson of the project. When a miss always goes the same
 
 GitHub Actions collects the data several times a day and saves every load. Nothing is overwritten, because EIA changes numbers after publishing them and does not keep the old ones.
 
-The files go into Databricks, where dbt builds the tables and runs 170 checks. Every change to the code has to pass them before it is accepted. Power BI and [a small web page](https://gridtruth-dgvnkxa6eb7uynoafrti7m.streamlit.app/) show the results.
+The files go into Databricks, where dbt builds the tables and runs 196 checks. Every change to the code has to pass them before it is accepted. Power BI and [a small web page](https://gridtruth-dgvnkxa6eb7uynoafrti7m.streamlit.app/) show the results.
 
 The raw tables hold about 28 million hourly grid records. That includes repeats, since each load collects recent days again.
 
@@ -79,4 +93,4 @@ I would ask PJM and Associated Electric which hour their forecasts are stamped w
 
 Every finding here can be reproduced from [one saved query each](findings.md).
 
-Sources: [EIA, Form EIA-930](https://www.eia.gov/electricity/930-content/about.html), [EIA-930 instructions](https://catalystcoop-pudl.readthedocs.io/en/nightly/_downloads/2297feef7fae5877a95f4a67bdc3cab2/eia930_instructions_2026-07-31.pdf) (copy kept by Catalyst Cooperative) and [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Data to 23 December 2026. Not affiliated with EIA or any operator.
+Sources: [EIA, Form EIA-930](https://www.eia.gov/electricity/930-content/about.html), [EIA-930 instructions](https://catalystcoop-pudl.readthedocs.io/en/nightly/_downloads/2297feef7fae5877a95f4a67bdc3cab2/eia930_instructions_2026-07-31.pdf) (copy kept by Catalyst Cooperative) and [Open-Meteo](https://open-meteo.com/) (CC BY 4.0), and [Grid Controller of India](https://grid-india.in/en/operations/demand-forecast-error-daily). US data to 23 December 2026, India data to 13 November 2026. Not affiliated with EIA or any operator.

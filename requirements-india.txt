@@ -1,0 +1,4 @@
+-r requirements.txt
+openpyxl>=3.1,<4
+pypdfium2>=5,<6
+xlrd>=2,<3
