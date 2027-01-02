@@ -1,6 +1,6 @@
 # Findings
 
-Data to 23 December 2026. Each finding comes from a saved query in `dbt/analyses/`. To run
+US data to 23 December 2026, India data to 13 November 2026. Each finding comes from a saved query in `dbt/analyses/`. To run
 one, from `dbt/`: `dbt show --target prod --select <query name> --limit 10`.
 Without `--target prod` it reads the development tables, which can be out of date.
 
@@ -53,3 +53,26 @@ collected, and recent hours can still change.
 **Query:** `finding_3_first_numbers_change`.
 
 **Limit:** only changes within 35 days are seen, and late collections miss first values.
+
+## 4. India misses by about as much as one large US operator
+
+Average size of the daily day-ahead energy miss, on the same 1,121 days from 1 October 2023 to 13 November 2026:
+
+| Forecast | Average daily miss |
+|---|---|
+| US, all ranked operators added together | 0.7% |
+| ERCOT (Texas) | 1.6% |
+| PJM (mid-Atlantic) | 1.9% |
+| **India** | **1.9%** |
+| MISO (Midwest) | 2.4% |
+
+- **The US total is closer**, on 75% of days and in 36 of 37 months. Adding up dozens of separate forecasts
+  helps it, because misses in opposite directions cancel. Any one large US operator is no better than India.
+- **Neither is improving.** India averaged 1.9% in each of the last two 12-month periods, and the US 0.7% in each.
+- **Holidays are harder in both.** India averages 2.9% on 17 national holidays and 1.9% on other days. The US
+  averages 1.3% on 18 and 0.7% on other days. India's worst day was Holi, 25 March 2024, at 12.7%.
+
+**Query:** `finding_4_india_and_us`. **Method and limits:** [decision 006](decisions/006-india.md).
+
+**Limit:** India calculates its own error and does not publish the forecast, so nobody outside can check it.
+17 and 18 holidays are few, so treat those averages as a sign and not a measurement.

@@ -70,6 +70,12 @@ QUERIES = {
         where weather_error_mwh is not null
         group by ba_code
         order by ba_code""",
+    "countries": """
+        select country_code, local_date, energy_mwh, energy_error_share, corrected_error_share,
+            shortage_share, holiday_name, is_complete
+        from {schema}.agg_country_daily
+        where local_date >= date '2023-10-01'
+        order by country_code, local_date""",
 }
 
 

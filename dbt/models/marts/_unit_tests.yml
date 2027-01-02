@@ -173,3 +173,49 @@ unit_tests:
         - {ba_code: CISO, period_utc: "2025-01-01 08:00:00", demand_mwh: 120, forecast_mwh: 120, error_mwh: 0, is_hour_moved: false}
         - {ba_code: SWPP, period_utc: "2025-01-01 05:00:00", demand_mwh: 50, forecast_mwh: 49, error_mwh: 1, is_hour_moved: false}
         - {ba_code: PJM, period_utc: "2025-01-01 06:00:00", demand_mwh: 10, forecast_mwh: 12, error_mwh: -2, is_hour_moved: false}
+
+  - name: us_misses_cancel_before_the_error_is_taken
+    description: One operator 10 too low and one 6 too high is a miss of 4, not 16. A day missing most of its demand is not complete.
+    model: agg_country_daily
+    given:
+      - input: ref('dim_ba')
+        rows:
+          - {ba_code: AAA, is_current: true, ranking_group: ranked}
+          - {ba_code: BBB, is_current: true, ranking_group: ranked}
+          - {ba_code: CCC, is_current: true, ranking_group: not_comparable}
+      - input: ref('seed_holiday')
+        rows:
+          - {country_code: US, holiday_date: "2026-01-01", holiday_name: New Year's Day}
+      - input: ref('agg_ba_daily')
+        rows:
+          - {ba_code: AAA, local_date: "2026-01-01", compared_demand_mwh: 100, error_mwh: 10, corrected_demand_mwh: 100, corrected_error_mwh: 10}
+          - {ba_code: BBB, local_date: "2026-01-01", compared_demand_mwh: 100, error_mwh: -6, corrected_demand_mwh: 100, corrected_error_mwh: 0}
+          - {ba_code: CCC, local_date: "2026-01-01", compared_demand_mwh: 100, error_mwh: 90, corrected_demand_mwh: 100, corrected_error_mwh: 90}
+          - {ba_code: AAA, local_date: "2026-01-02", compared_demand_mwh: 50, error_mwh: 1, corrected_demand_mwh: 50, corrected_error_mwh: 1}
+      - input: ref('fct_india_daily')
+        rows:
+          - {local_date: "2026-01-01", energy_error_share: 0.015, energy_met_mwh: 99, energy_shortage_mwh: 1}
+          - {local_date: "2026-01-02", energy_error_share: null, energy_met_mwh: 100, energy_shortage_mwh: 0}
+    expect:
+      rows:
+        - {country_code: US, local_date: "2026-01-01", energy_error_share: 0.02, corrected_error_share: 0.05, shortage_share: null, holiday_name: New Year's Day, is_complete: true}
+        - {country_code: US, local_date: "2026-01-02", energy_error_share: 0.02, corrected_error_share: 0.02, shortage_share: null, holiday_name: null, is_complete: false}
+        - {country_code: IN, local_date: "2026-01-01", energy_error_share: 0.015, corrected_error_share: null, shortage_share: 0.01, holiday_name: null, is_complete: true}
+        - {country_code: IN, local_date: "2026-01-02", energy_error_share: null, corrected_error_share: null, shortage_share: 0, holiday_name: null, is_complete: false}
+
+  - name: newest_india_report_wins
+    description: A later report for the same day replaces the earlier one and counts as a second version. An unreadable one is ignored.
+    model: fct_india_daily
+    given:
+      - input: ref('stg_india__forecast_error')
+        rows:
+          - {report_date: "2026-01-01", demand_label: demand met, demand_error_share: 0.02, energy_error_share: 0.01, listed_on: "2026-01-02", file_path: a, ingested_at: "2026-02-01 00:00:00", problem: null}
+          - {report_date: "2026-01-01", demand_label: demand met, demand_error_share: 0.03, energy_error_share: 0.01, listed_on: "2026-01-09", file_path: b, ingested_at: "2026-02-01 00:00:00", problem: null}
+          - {report_date: "2026-01-01", demand_label: null, demand_error_share: null, energy_error_share: null, listed_on: "2026-01-20", file_path: c, ingested_at: "2026-02-01 00:00:00", problem: HTTP 404}
+      - input: ref('stg_india__power_supply')
+        rows:
+          - {report_date: "2026-01-02", energy_met_mwh: 4000000, energy_shortage_mwh: 500, max_demand_met_mw: 200000, listed_on: "2026-01-03", file_path: d, ingested_at: "2026-02-01 00:00:00", problem: null}
+    expect:
+      rows:
+        - {local_date: "2026-01-01", demand_error_share: 0.03, energy_error_share: 0.01, report_versions: 2, energy_met_mwh: null}
+        - {local_date: "2026-01-02", demand_error_share: null, energy_error_share: null, report_versions: 0, energy_met_mwh: 4000000}

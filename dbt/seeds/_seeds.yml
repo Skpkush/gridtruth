@@ -81,3 +81,11 @@ seeds:
         data_tests: [not_null]
       - name: is_applied
         data_tests: [not_null]
+  - name: seed_holiday
+    description: >
+      Five national holidays in India and the six US holidays that power-grid rules treat as
+      off-peak days, from October 2023. Diwali and Holi have no 2027 date yet. Used to see whether holidays are harder to forecast.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [country_code, holiday_date]

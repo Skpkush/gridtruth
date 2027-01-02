@@ -24,6 +24,15 @@ grid-forecast-audit published the California and Southwest Power Pool faults fir
 checked California again from the source, corrected one of its dates, and added a monthly check that
 looks for hour shifts at every operator. [Evidence for each fault](docs/decisions/005-reporting-faults.md).
 
+## India and the US
+
+India's day-ahead forecasts miss the day's electricity by 1.9% on average. The US total misses by 0.7%, but only
+because dozens of separate misses cancel out. Taken one at a time, the largest US operators do no better than India.
+
+![Average daily miss on the same 1,121 days: US total 0.7%, ERCOT 1.6%, PJM 1.9%, India 1.9%, MISO 2.4%](docs/images/india-us.png)
+
+India publishes its error but not the forecast, so nobody outside can check it. [Method and limits](docs/decisions/006-india.md).
+
 **[Open the live page](https://gridtruth-dgvnkxa6eb7uynoafrti7m.streamlit.app/)** · [Case study](docs/case-study.md) · [Findings and queries](docs/findings.md) · [Model documentation](https://skpkush.github.io/gridtruth/)
 
 If the page is asleep, press the button on it and wait about half a minute.
@@ -53,6 +62,8 @@ load time. Files are never overwritten, so any past view can be rebuilt.
 | `raw_eia_fuel` | One region or operator, hour and fuel | EIA-930 |
 | `raw_weather` | One city and hour: temperature, and the value predicted 24 hours earlier | Open-Meteo Previous Runs |
 
+| `raw_india_forecast_error`, `raw_india_power_supply` | One daily report: India's own forecast error, or its energy and shortage | Grid-India, once a week |
+
 - Files are attached to a monthly release (`raw-YYYY-MM`).
 - These are the scheduled times. GitHub started the first runs 4.7 to 7.5 hours late, so the
   schedule allows for that. The first two only save files.
@@ -67,6 +78,9 @@ per source per month, into the `raw-history` release.
 EIA's six-month bulk files are a cross-check only:
 `python -m ingestion.backfill --from-year 2022` downloads them to `data/backfill/`.
 [Decision 001](docs/decisions/001-history-source.md) explains why they are not the main source.
+
+India's reports were loaded once in full, from the file list as it was on 28 December 2026. The `india` workflow
+then fetches the last 120 days again every week, because Grid-India can publish weeks late.
 
 ## Warehouse
 
@@ -84,6 +98,8 @@ dbt builds these on top:
 | `agg_timing_check` | One operator and month: whether the forecast lines up with demand or sits an hour early or late |
 | `agg_weather_explained` | One operator and year: share of the error the temperature miss explains |
 | `fct_revision` | One change to a published value |
+| `fct_india_daily` | One day in India: the published forecast error, energy and shortage |
+| `agg_country_daily` | One country and day: the national day-ahead energy miss, for India and the US |
 | `agg_ba_daily` | One operator and local day, for Power BI |
 | `dim_ba`, `dim_date`, `dim_hour`, `dim_fuel` | One member; `dim_ba` has one row per operator status |
 
@@ -95,7 +111,8 @@ Decisions: [history source](docs/decisions/001-history-source.md),
 [append-only raw data](docs/decisions/002-append-only-raw.md),
 [excluded operators](docs/decisions/003-excluded-operators.md),
 [weather model](docs/decisions/004-weather-model.md),
-[reporting faults](docs/decisions/005-reporting-faults.md).
+[reporting faults](docs/decisions/005-reporting-faults.md),
+[India](docs/decisions/006-india.md). Every metric is defined once, in [metric definitions](docs/metrics.md).
 
 ## Power BI report
 
@@ -116,7 +133,7 @@ Edit parameters, then refresh and sign in with OAuth. Rankings use only operator
 
 [The live page](https://gridtruth-dgvnkxa6eb7uynoafrti7m.streamlit.app/) (`app/streamlit_app.py`) shows the same figures for anyone with a browser. It never talks to
 Databricks, so it works while the warehouse is paused. After every tested build, the
-scheduled job exports seven small Parquet files to the `web-data` branch, and the page checks
+scheduled job exports eight small Parquet files to the `web-data` branch, and the page checks
 for new ones every hour. If a download fails, it keeps showing the last good one.
 
 To run it on published data: `pip install -r app/requirements.txt`, then
@@ -176,5 +193,5 @@ dbt build
 
 The access token is short-lived. Run that line again if dbt reports an expired token.
 
-Portfolio project, non-commercial. Data: U.S. Energy Information Administration
-and [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
+Portfolio project, non-commercial. Data: U.S. Energy Information Administration,
+Grid Controller of India, and [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).

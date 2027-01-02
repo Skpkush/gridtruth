@@ -16,3 +16,9 @@ sources:
         description: Net generation by fuel, as EIA sent it.
       - name: raw_weather
         description: Hourly temperature per city, and the value predicted 24 hours earlier.
+      - name: raw_india_forecast_error
+        description: One row per report and load, with Grid-India's own daily forecast error as printed.
+        config: {freshness: null}  # published weeks late at times, so an old load is not a fault
+      - name: raw_india_power_supply
+        description: One row per report and load, with India's daily demand, energy and shortage as printed.
+        config: {freshness: null}

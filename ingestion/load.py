@@ -19,10 +19,13 @@ SCHEMA = "workspace.raw"
 VOLUME = "/Volumes/workspace/raw/landing"
 
 EIA = "period STRING, respondent STRING, respondent_name STRING, {series} STRING, type_name STRING, value STRING, value_units STRING"
+INDIA = "title STRING, listed_on STRING, file_path STRING, file_sha256 STRING, problem STRING"
 COLUMNS = {
     "raw_eia_region": EIA.format(series="type"),
     "raw_eia_fuel": EIA.format(series="fueltype"),
     "raw_weather": "period STRING, location_id STRING, model STRING, temperature_2m DOUBLE, temperature_2m_previous_day1 DOUBLE",
+    "raw_india_forecast_error": "report_date STRING, demand_label STRING, demand_day_ahead STRING, demand_real_time STRING, energy_day_ahead STRING, energy_real_time STRING, " + INDIA,
+    "raw_india_power_supply": "report_date STRING, energy_met_mu STRING, energy_shortage_mu STRING, max_demand_met_mw STRING, " + INDIA,
 }
 
 

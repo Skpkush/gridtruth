@@ -16,6 +16,7 @@ data comes from. They are rebuilt after each scheduled load that passes all test
 | [agg_timing_check](#!/model/model.gridtruth.agg_timing_check) | One operator and month: whether the forecast sits an hour early or late |
 | [fct_revision](#!/model/model.gridtruth.fct_revision) | One change to a number after it was first captured |
 | [agg_ba_daily](#!/model/model.gridtruth.agg_ba_daily) | One operator and local day |
+| [agg_country_daily](#!/model/model.gridtruth.agg_country_daily) | One country and day: the national day-ahead energy miss, for India and the US |
 | [agg_weather_explained](#!/model/model.gridtruth.agg_weather_explained) | One operator and year: share of the miss that temperature explains |
 | [dim_ba](#!/model/model.gridtruth.dim_ba) | One grid operator per status, and whether it can be ranked fairly |
 
@@ -31,6 +32,6 @@ data comes from. They are rebuilt after each scheduled load that passes all test
 To see how the tables connect, use the round button at the bottom right.
 
 [Code, method and decisions](https://github.com/Skpkush/gridtruth). Data: US Energy Information
-Administration, Form EIA-930, and [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Not
-affiliated with EIA.
+Administration, Form EIA-930, Grid Controller of India, and [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Not
+affiliated with EIA or Grid-India.
 {% enddocs %}

@@ -39,6 +39,11 @@ def test_last_12_months_leaves_out_the_same_day_a_year_ago():
     assert list(kept["local_date"].dt.strftime("%Y-%m-%d")) == ["2025-01-03", "2026-01-02"]
 
 
+def test_typical_day_charts_wait_for_enough_of_a_new_year():
+    assert metrics.chart_year(pd.Timestamp("2027-01-01")) == 2026
+    assert metrics.chart_year(pd.Timestamp("2027-04-01")) == 2027
+
+
 def test_revisions_leave_out_operators_with_no_tracked_hours():
     rows = daily([("A", "2026-01-01", 24, 1.0, 0.0, 0.0, 10, 2), ("B", "2026-01-01", 24, 1.0, 0.0, 0.0, 0, 0)])
     assert metrics.revisions(rows).set_index("ba_code")["rate"].to_dict() == {"A": 0.2}
@@ -61,7 +66,7 @@ def files(tmp_path):
         (c, d, 24, 100.0, -90.0 if c == "BAD" else 10.0, 90.0 if c == "BAD" else 10.0, 24, 6)
         for c in codes for d in ("2026-01-30", "2026-02-01")
     ]).to_parquet(tmp_path / "daily.parquet")
-    pd.DataFrame([(c, 2026, h, 100.0, 10.0, 10.0) for c in codes for h in range(24)],
+    pd.DataFrame([(c, 2025, h, 100.0, 10.0, 10.0) for c in codes for h in range(24)],
                  columns=["ba_code", "year", "local_hour", "demand_mwh", "error_mwh", "absolute_error_mwh"]
                  ).to_parquet(tmp_path / "hour_of_day.parquet")
     pd.read_parquet(tmp_path / "hour_of_day.parquet").head(0).to_parquet(tmp_path / "corrected_hour_of_day.parquet")
@@ -171,3 +176,37 @@ def test_fetch_keeps_the_last_good_download(files, tmp_path, monkeypatch, bad):
     monkeypatch.setattr(source.requests, "get", lambda *a, **k: Reply(bad))
     assert len(source.fetch(last_good=last_good)["operators"]) == 43
     assert {p.name for p in tmp_path.glob("*.zip")} == {"last.zip", "published.zip"}
+
+
+def add_countries(files):
+    """India misses by 3% on two of three days. The US misses by 1% once faults are put right, and lacks the third day."""
+    pd.DataFrame([
+        ("IN", "2026-01-30", 1.0, 0.03, None, 0.001, None, True), ("US", "2026-01-30", 1.0, 0.05, 0.01, None, None, True),
+        ("IN", "2026-02-01", 1.0, 0.03, None, 0.001, "Holi", True), ("US", "2026-02-01", 1.0, 0.05, 0.01, None, None, True),
+        ("IN", "2026-02-02", 1.0, 0.20, None, 0.001, None, True), ("US", "2026-02-02", 1.0, 0.20, 0.20, None, None, False),
+        ("IN", "2026-02-03", 1.0, None, None, 0.001, None, False), ("US", "2026-02-03", 1.0, 0.20, 0.20, None, None, True),
+    ], columns=["country_code", "local_date", "energy_mwh", "energy_error_share", "corrected_error_share", "shortage_share",
+                "holiday_name", "is_complete"]).to_parquet(files / "countries.parquet")
+
+
+def test_country_page_uses_only_days_both_countries_have(files, monkeypatch):
+    add_countries(files)
+    monkeypatch.setenv("GRIDTRUTH_DATA", str(files))
+    page = AppTest.from_file(str(Path(PAGE).parent / "india_page.py"), default_timeout=30).run()
+    assert not page.exception
+    assert "miss by 3.0% of the day's electricity. US forecasts miss by 1.0%." in page.title[0].value
+    assert "same 2 days" in page.markdown[0].value
+    assert "3 largest operators miss by 10.0% to 10.0%" in page.markdown[0].value  # every ranked operator here misses by 10%
+
+
+def test_holidays_are_counted_for_each_country(files):
+    add_countries(files)
+    effect = metrics.holiday_effect(metrics.both_countries(metrics.load(files)["countries"]))
+    assert list(effect["days"]) == [1, 1, 0, 2]
+
+
+def test_change_needs_two_full_years():
+    days = pd.DataFrame({"india": 0.02}, index=pd.date_range("2024-01-01", "2026-01-01"))
+    days.loc["2025-01-02":, "india"] = 0.01
+    assert metrics.last_two_years(days, "india") == pytest.approx((0.01, 0.02))
+    assert metrics.last_two_years(days["2024-06-01":], "india")[1] is None
