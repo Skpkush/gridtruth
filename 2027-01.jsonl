@@ -2,3 +2,4 @@
 {"ingested_at": "2027-01-01T11:53:05+00:00", "days": 3, "rows": {"raw_eia_region": 13499, "raw_eia_fuel": 20778, "raw_weather": 15840}, "failed": [], "schedule": "47 3 * * *", "minutes_late": 486}
 {"ingested_at": "2027-01-01T17:31:40+00:00", "days": 3, "rows": {"raw_eia_region": 13214, "raw_eia_fuel": 29349, "raw_weather": 15840}, "failed": [], "schedule": "17 9 * * *", "minutes_late": 494}
 {"ingested_at": "2027-01-01T22:44:59+00:00", "days": 35, "rows": {"raw_eia_region": 173139, "raw_eia_fuel": 391989, "raw_weather": 26400}, "failed": [], "schedule": "17 17 * * *", "minutes_late": 327}
+{"ingested_at": "2027-01-02T01:42:13+00:00", "days": 3, "rows": {"raw_eia_region": 13951, "raw_eia_fuel": 25509, "raw_weather": 15840}, "failed": [], "schedule": "47 20 * * *", "minutes_late": 295}
